@@ -186,7 +186,7 @@
       <!-- 今日のひとことメモ -->
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <label for="todayMemoInput" class="block text-sm font-bold text-warmgray-800 mb-1.5">今日のひとことメモ</label>
-        <textarea id="todayMemoInput" rows="2" onchange="saveTodayMemo()" placeholder="朝の空気、体の軽さ、うれしかったことなど…" class="w-full text-sm rounded-xl border border-warmgray-200 p-2.5 focus:outline-none focus:border-sage-500"></textarea>
+        <textarea id="todayMemoInput" rows="2" oninput="saveTodayMemo()" onchange="saveTodayMemo(true)" placeholder="朝の空気、体の軽さ、うれしかったことなど…" class="w-full text-sm rounded-xl border border-warmgray-200 p-2.5 focus:outline-none focus:border-sage-500"></textarea>
       </div>
 
       <!-- 今日の栄養タグ -->
@@ -468,18 +468,23 @@
     let currentMealSlot = '朝';
     let modalSelectedNutrients = new Set();
 
-    function todayStr() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+    function saveTodayMemo(syncNow = false) {
+      const input = document.getElementById('todayMemoInput');
+      if (!input) return;
+      state.memosByDate[state.selectedDate] = input.value;
+      saveState();
+      if (syncNow) pushToGas();
     }
 
     function shiftDateStr(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d + deltaDays);
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function todayStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     }
 
     function createDefaultState() {
