@@ -99,7 +99,7 @@
       <button type="button" data-tab="activity" onclick="switchTab('activity')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">運動・ヨガ</button>
       <button type="button" data-tab="body" onclick="switchTab('body')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">体重・体調</button>
       <button type="button" data-tab="coach" onclick="switchTab('coach')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">AIととのえ相談</button>
-      <button type="button" data-tab="week" onclick="switchTab('week')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">1週間バランス</button>
+      <button type="button" data-tab="week" onclick="switchTab('week')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">カレンダー</button>
     </nav>
   </header>
 
@@ -336,20 +336,42 @@
           <input id="coachInput" type="text" placeholder="例：昼は鮭おにぎりだったけど、夜はなに食べよう？ / 朝ヨガできた！" class="flex-1 text-sm rounded-xl border border-warmgray-200 bg-white px-3.5 py-2.5 focus:outline-none focus:border-sage-500" />
           <button type="submit" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">送信</button>
         </form>
+
+        <div class="pt-3 border-t border-warmgray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span id="coachCountLabel" class="text-warmgray-500">会話履歴：1件</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportCoachArchive()" class="px-3 py-1.5 rounded-xl bg-warmgray-100 text-warmgray-700 hover:bg-warmgray-200">アーカイブ書き出し</button>
+            <button type="button" onclick="trimCoachHistory(20)" class="px-3 py-1.5 rounded-xl bg-warmgray-100 text-warmgray-700 hover:bg-warmgray-200">直近20件だけ残す</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== 6. 1週間バランス ==================== -->
+    <!-- ==================== 6. カレンダー ==================== -->
     <section id="panel-week" class="tab-panel space-y-4">
+      <!-- 月間カレンダーで見返す -->
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-base font-bold text-warmgray-800">1週間バランス</h2>
-            <p class="text-xs text-warmgray-500">日付をタップするとその日の記録に移動します。朝ヨガ・朝食・運動・夜ケアのつながりを確認。</p>
+            <h2 class="text-base font-bold text-warmgray-800">月間カレンダーで見返す</h2>
+            <p class="text-xs text-warmgray-500">マークの付いた日をタップすると、その日の記録（今日タブ）に移動します。</p>
           </div>
-          <div id="weekSummaryBadges" class="flex flex-wrap gap-1.5"></div>
+          <div class="flex items-center gap-1.5 bg-warmgray-50 border border-warmgray-200 rounded-xl px-2 py-1">
+            <button type="button" onclick="shiftCalendarMonth(-1)" class="px-2 py-0.5 text-sm text-warmgray-700 hover:bg-warmgray-200 rounded-lg" aria-label="前月">‹</button>
+            <span id="calendarMonthLabel" class="text-xs sm:text-sm font-bold text-warmgray-800 px-2"></span>
+            <button type="button" onclick="shiftCalendarMonth(1)" class="px-2 py-0.5 text-sm text-warmgray-700 hover:bg-warmgray-200 rounded-lg" aria-label="翌月">›</button>
+          </div>
         </div>
-        <div id="weekMatrix" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-warmgray-500 mb-1">
+          <div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div>
+        </div>
+        <div id="monthlyCalendarGrid" class="grid grid-cols-7 gap-1"></div>
+        <div class="mt-3 flex flex-wrap gap-3 text-[11px] text-warmgray-500">
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sage-600"></span>運動・ヨガ</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span>食事</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span>体重・体調</span>
+          <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>日記</span>
+        </div>
       </div>
     </section>
   </main>
@@ -379,7 +401,7 @@
         </div>
         <div>
           <label for="mealProteinInput" class="block text-xs font-medium text-warmgray-600 mb-1">たんぱく質 (g)</label>
-          <input id="mealProteinInput" type="number" min="0" step="1" value="20" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+          <select id="mealProteinInput" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm bg-white"></select>
         </div>
       </div>
 
@@ -444,6 +466,7 @@
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" onclick="saveGasUrlAndSync()" class="flex-1 py-2 px-3 rounded-xl bg-sage-600 text-white text-xs font-medium">URL保存＆送信</button>
+        <button type="button" onclick="pullFromGas(true)" class="py-2 px-3 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 text-xs font-medium">最新を読み込む</button>
         <button type="button" onclick="exportJson()" class="py-2 px-3 rounded-xl bg-warmgray-100 text-warmgray-700 text-xs font-medium">JSON書き出し</button>
         <label class="py-2 px-3 rounded-xl bg-warmgray-100 text-warmgray-700 text-xs font-medium cursor-pointer">
           JSON読み込み
@@ -478,6 +501,9 @@
     let state = loadState();
     let currentMealSlot = '朝';
     let modalSelectedNutrients = new Set();
+    let editingMealId = null;
+    let calendarYear = Number((state.selectedDate || todayStr()).slice(0, 4));
+    let calendarMonth = Number((state.selectedDate || todayStr()).slice(5, 7)) - 1; // 0-11
 
     function shiftDateStr(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -672,17 +698,48 @@
     }
 
     // ==================== 食事モーダル＆自動栄養判定 ====================
+    function initProteinOptions() {
+      const sel = document.getElementById('mealProteinInput');
+      if (!sel) return;
+      const options = [];
+      for (let g = 10; g <= 200; g += 10) {
+        options.push(`<option value="${g}">${g}g</option>`);
+      }
+      sel.innerHTML = options.join('');
+    }
+
     function openMealModalWithSlot(slot) {
+      initProteinOptions();
       currentMealSlot = slot || '朝';
       const nameInput = document.getElementById('mealNameInput');
       const proteinInput = document.getElementById('mealProteinInput');
       if (nameInput) nameInput.value = '';
-      if (proteinInput) proteinInput.value = slot === '間食' ? '8' : '20';
+      if (proteinInput) proteinInput.value = slot === '間食' ? '10' : '20';
       modalSelectedNutrients = new Set();
       renderMealSlotButtons();
       renderMealNutrientCheckboxes();
       const hint = document.getElementById('autoDetectHint');
       if (hint) hint.textContent = '自動判定待機中';
+      openModal('mealModal');
+    }
+
+    function openEditMealModal(id) {
+      const d = state.selectedDate;
+      const meal = (state.mealsByDate[d] || []).find(m => m.id === id);
+      if (!meal) return;
+      editingMealId = id;
+      currentMealSlot = meal.slot || '朝';
+      const titleEl = document.querySelector('#mealModal h3');
+      if (titleEl) titleEl.textContent = '食事を編集';
+      const nameInput = document.getElementById('mealNameInput');
+      const proteinInput = document.getElementById('mealProteinInput');
+      if (nameInput) nameInput.value = meal.name || '';
+      if (proteinInput) proteinInput.value = String(meal.protein ?? 0);
+      modalSelectedNutrients = new Set(meal.nutrients || []);
+      renderMealSlotButtons();
+      renderMealNutrientCheckboxes();
+      const hint = document.getElementById('autoDetectHint');
+      if (hint) hint.textContent = `${modalSelectedNutrients.size}件を選択中`;
       openModal('mealModal');
     }
 
@@ -757,17 +814,32 @@
       const protein = Math.max(0, Number(proteinInput ? proteinInput.value : 0) || 0);
       const d = state.selectedDate;
       if (!state.mealsByDate[d]) state.mealsByDate[d] = [];
-      state.mealsByDate[d].push({
-        id: Date.now(),
-        slot: currentMealSlot,
-        name,
-        protein,
-        nutrients: Array.from(modalSelectedNutrients)
-      });
+      if (editingMealId != null) {
+        const idx = state.mealsByDate[d].findIndex(m => m.id === editingMealId);
+        if (idx !== -1) {
+          state.mealsByDate[d][idx] = {
+            ...state.mealsByDate[d][idx],
+            slot: currentMealSlot,
+            name,
+            protein,
+            nutrients: Array.from(modalSelectedNutrients)
+          };
+        }
+        editingMealId = null;
+        showToast(`${currentMealSlot}の食事を更新しました`);
+      } else {
+        state.mealsByDate[d].push({
+          id: Date.now(),
+          slot: currentMealSlot,
+          name,
+          protein,
+          nutrients: Array.from(modalSelectedNutrients)
+        });
+        showToast(`${currentMealSlot}の食事を記録しました`);
+      }
       saveState();
       closeModal('mealModal');
       renderAll();
-      showToast(`${currentMealSlot}の食事を記録しました`);
       pushToGas();
     }
 
@@ -776,6 +848,7 @@
       state.mealsByDate[d] = (state.mealsByDate[d] || []).filter(m => m.id !== id);
       saveState();
       renderAll();
+      pushToGas();
     }
 
     // ==================== 運動・ヨガモーダル ====================
@@ -889,6 +962,102 @@
         `;
       }).join('');
       wrap.scrollTop = wrap.scrollHeight;
+
+      const countLabel = document.getElementById('coachCountLabel');
+      if (countLabel) {
+        countLabel.textContent = `会話履歴：${state.coachMessages.length}件`;
+      }
+    }
+
+    function exportCoachArchive() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        count: state.coachMessages.length,
+        messages: state.coachMessages
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `totonoe_ai_archive_${todayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('AI相談のアーカイブを書き出しました');
+    }
+
+    function trimCoachHistory(keepCount = 20) {
+      if (state.coachMessages.length <= keepCount) {
+        showToast(`今は${state.coachMessages.length}件なので整理は不要です`);
+        return;
+      }
+      state.coachMessages = state.coachMessages.slice(-keepCount);
+      saveState();
+      renderCoach();
+      pushToGas();
+      showToast(`直近${keepCount}件だけ残して整理しました`);
+    }
+
+    function shiftCalendarMonth(delta) {
+      const dt = new Date(calendarYear, calendarMonth + delta, 1);
+      calendarYear = dt.getFullYear();
+      calendarMonth = dt.getMonth();
+      renderMonthlyCalendar();
+    }
+
+    function jumpToDateFromCalendar(dateStr) {
+      state.selectedDate = dateStr;
+      saveState();
+      renderAll();
+      switchTab('today');
+    }
+
+    function renderMonthlyCalendar() {
+      const label = document.getElementById('calendarMonthLabel');
+      const grid = document.getElementById('monthlyCalendarGrid');
+      if (!label || !grid) return;
+
+      label.textContent = `${calendarYear}年 ${calendarMonth + 1}月`;
+
+      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay(); // 0=日
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+      const cells = [];
+
+      for (let i = 0; i < firstDay; i++) {
+        cells.push('<div class="h-14 rounded-xl bg-warmgray-50/50"></div>');
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const hasAct = (state.activitiesByDate[dateStr] || []).length > 0;
+        const hasMeal = (state.mealsByDate[dateStr] || []).length > 0;
+        const hasBody = !!(state.bodyByDate[dateStr] && (state.bodyByDate[dateStr].weight != null || state.bodyByDate[dateStr].condition));
+        const hasDiary = !!(
+          (state.memosByDate[dateStr] && state.memosByDate[dateStr].trim()) ||
+          (state.moodsByDate && state.moodsByDate[dateStr])
+        );
+        const isSelected = dateStr === state.selectedDate;
+        const isToday = dateStr === todayStr();
+
+        cells.push(`
+          <button type="button" onclick="jumpToDateFromCalendar('${dateStr}')" class="h-14 p-1.5 rounded-xl border text-left flex flex-col justify-between transition ${
+            isSelected
+              ? 'bg-sage-50 border-sage-500 ring-1 ring-sage-400'
+              : isToday
+                ? 'bg-white border-sage-300 hover:bg-warmgray-50'
+                : 'bg-white border-warmgray-200 hover:bg-warmgray-50'
+          }">
+            <span class="text-xs font-bold ${isToday ? 'text-sage-700' : 'text-warmgray-700'}">${day}</span>
+            <span class="flex flex-wrap gap-1">
+              ${hasAct ? '<span class="w-2 h-2 rounded-full bg-sage-600" title="運動・ヨガ"></span>' : ''}
+              ${hasMeal ? '<span class="w-2 h-2 rounded-full bg-amber-500" title="食事"></span>' : ''}
+              ${hasBody ? '<span class="w-2 h-2 rounded-full bg-sky-500" title="体重・体調"></span>' : ''}
+              ${hasDiary ? '<span class="w-2 h-2 rounded-full bg-rose-400" title="日記"></span>' : ''}
+            </span>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
     }
 
     // ==================== モーダル＆同期 ====================
@@ -928,6 +1097,30 @@
         updateSyncStatus('ok');
       } catch (e) {
         updateSyncStatus('error');
+      }
+    }
+
+    async function pullFromGas(showFeedback = false) {
+      if (!state.gasUrl) {
+        if (showFeedback) showToast('同期URLが設定されていません');
+        return;
+      }
+      try {
+        const res = await fetch(state.gasUrl, { method: 'GET' });
+        if (!res.ok) throw new Error('fetch failed');
+        const data = await res.json();
+        if (data && typeof data === 'object' && (data.mealsByDate || data.activitiesByDate || data.bodyByDate)) {
+          const keepDate = state.selectedDate;
+          const keepUrl = state.gasUrl;
+          state = { ...createDefaultState(), ...data, selectedDate: keepDate, gasUrl: keepUrl };
+          saveState();
+          renderAll();
+          updateSyncStatus('ok');
+          if (showFeedback) showToast('最新のデータを読み込みました');
+        }
+      } catch (e) {
+        updateSyncStatus('error');
+        if (showFeedback) showToast('読み込みに失敗しました（GASのdoGet設定を確認してください）');
       }
     }
 
@@ -1103,9 +1296,15 @@
       // 食事一覧
       const mealList = document.getElementById('mealList');
       if (mealList) {
-        mealList.innerHTML = meals.length === 0
+        const slotOrder = { '朝': 0, '昼': 1, '夜': 2, '間食': 3 };
+        const sortedMeals = [...meals].sort((a, b) => {
+          const orderA = slotOrder[a.slot] !== undefined ? slotOrder[a.slot] : 9;
+          const orderB = slotOrder[b.slot] !== undefined ? slotOrder[b.slot] : 9;
+          return orderA - orderB || (a.id - b.id);
+        });
+        mealList.innerHTML = sortedMeals.length === 0
           ? '<p class="text-xs text-warmgray-500">この日の食事記録はまだありません。</p>'
-          : meals.map(m => `
+          : sortedMeals.map(m => `
             <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-warmgray-200 bg-warmgray-50">
               <div>
                 <div class="flex items-center gap-2">
@@ -1120,7 +1319,10 @@
                   }).join('')}
                 </div>
               </div>
-              <button type="button" onclick="deleteMeal(${m.id})" class="text-xs text-warmgray-400 hover:text-red-500">削除</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openEditMealModal(${m.id})" class="text-xs text-sage-700 hover:underline font-medium">編集</button>
+                <button type="button" onclick="deleteMeal(${m.id})" class="text-xs text-warmgray-400 hover:text-red-500">削除</button>
+              </div>
             </div>
           `).join('');
       }
@@ -1142,8 +1344,8 @@
       }
 
       // 1週間バランス
-      renderWeekMatrix();
-
+      // カレンダー描画
+      renderMonthlyCalendar();
       // 体重・体調タブ
       const bWeight = document.getElementById('bodyCurrentWeight');
       const bDiff = document.getElementById('bodyDiffText');
@@ -1168,55 +1370,8 @@
       renderCoach();
     }
 
-    function renderWeekMatrix() {
-      const wrap = document.getElementById('weekMatrix');
-      const badges = document.getElementById('weekSummaryBadges');
-      if (!wrap) return;
-
-      let yogaDays = 0;
-      let flowDays = 0;
-      const cards = [];
-
-      for (let i = -6; i <= 0; i++) {
-        const day = shiftDateStr(state.selectedDate, i);
-        const dayMeals = state.mealsByDate[day] || [];
-        const dayActs = state.activitiesByDate[day] || [];
-        const dayHabits = getHabits(day);
-
-        const hasBreakfast = dayMeals.some(m => m.slot === '朝');
-        const hasYoga = dayActs.some(a => a.name.includes('ヨガ') || a.timeOfDay === '朝');
-        const hasNightCare = dayHabits.bath || dayHabits.stretch;
-        if (hasYoga) yogaDays++;
-        if (hasYoga && hasBreakfast && hasNightCare) flowDays++;
-
-        const isSelected = day === state.selectedDate;
-        cards.push(`
-          <button type="button" onclick="state.selectedDate='${day}';saveState();renderAll();" class="p-3 rounded-xl border text-left transition ${
-            isSelected ? 'bg-sage-50 border-sage-400' : 'bg-white border-warmgray-200 hover:bg-warmgray-50'
-          }">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-warmgray-800">${day.slice(5)}</span>
-              ${hasYoga && hasBreakfast && hasNightCare ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-sage-600 text-white">流れ◎</span>' : ''}
-            </div>
-            <div class="mt-2 space-y-1 text-[11px] text-warmgray-600">
-              <div>${hasYoga ? '●' : '○'} 朝ヨガ・運動</div>
-              <div>${hasBreakfast ? '●' : '○'} 朝食</div>
-              <div>${hasNightCare ? '●' : '○'} 夜ケア</div>
-            </div>
-          </button>
-        `);
-      }
-
-      wrap.innerHTML = cards.join('');
-      if (badges) {
-        badges.innerHTML = `
-          <span class="text-xs px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200">ヨガ・運動 ${yogaDays}/7日</span>
-          <span class="text-xs px-2.5 py-1 rounded-full bg-warmgray-100 text-warmgray-700">流れ◎ ${flowDays}/7日</span>
-        `;
-      }
-    }
-
     document.addEventListener('DOMContentLoaded', () => {
+      initProteinOptions();
       initDurationOptions();
       renderAll();
     });
