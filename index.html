@@ -72,9 +72,14 @@
       <div class="flex items-center gap-3">
         <div class="w-9 h-9 flex items-center justify-center shrink-0" aria-hidden="true">
           <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 30V21" stroke="#467056" stroke-width="2.1" stroke-linecap="round" />
-            <path d="M18 22C13.5 22 8.5 19.5 7.5 13.5C12.8 13.2 16.5 16.2 18 22Z" stroke="#467056" stroke-width="2" stroke-linejoin="round" />
-            <path d="M18 21C22.5 20.8 27.8 17.5 29 10.5C23.4 10.8 19.5 14.5 18 21Z" stroke="#467056" stroke-width="2" stroke-linejoin="round" />
+            <!-- 右上が少し開いた円 -->
+            <path d="M27.8 8.8A13 13 0 1 0 30.8 18" stroke="#467056" stroke-width="2.2" stroke-linecap="round" />
+            <!-- 中央の双葉 -->
+            <path d="M18 26.5V20" stroke="#467056" stroke-width="2" stroke-linecap="round" />
+            <path d="M18 21.5C14.8 21.5 11.8 19.6 11.2 15.8C14.6 15.6 17 17.6 18 21.5Z" stroke="#467056" stroke-width="1.9" stroke-linejoin="round" />
+            <path d="M18 20.8C21.2 20.6 24.4 18.6 25.1 14.5C21.7 14.7 19.2 16.9 18 20.8Z" stroke="#467056" stroke-width="1.9" stroke-linejoin="round" />
+            <!-- 右上の隙間にある星マーク（葉と同じグリーン） -->
+            <path d="M28.5 5.2L29.5 7.4L31.9 7.7L30.1 9.3L30.6 11.7L28.5 10.5L26.4 11.7L26.9 9.3L25.1 7.7L27.5 7.4L28.5 5.2Z" fill="#467056" />
           </svg>
         </div>
         <div>
@@ -1451,33 +1456,53 @@
         ctx.fillStyle = '#faf9f7';
         ctx.fillRect(0, 0, 180, 180);
 
-        // 木の芽ピクトグラム（ヘッダーと同じセージ色）
+        // 右上が少し開いた円（セージ色）
         ctx.strokeStyle = '#467056';
-        ctx.lineWidth = 9;
+        ctx.lineWidth = 10;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-
-        // 茎
         ctx.beginPath();
-        ctx.moveTo(90, 148);
-        ctx.lineTo(90, 106);
+        ctx.arc(90, 96, 56, -0.45 * Math.PI, 1.72 * Math.PI, false);
         ctx.stroke();
 
-        // 左の葉
+        // 中央の双葉
+        ctx.lineWidth = 8.5;
         ctx.beginPath();
-        ctx.moveTo(90, 111);
-        ctx.bezierCurveTo(66, 111, 42, 98, 37, 68);
-        ctx.bezierCurveTo(64, 66, 83, 81, 90, 111);
+        ctx.moveTo(90, 134);
+        ctx.lineTo(90, 102);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(90, 110);
+        ctx.bezierCurveTo(73, 110, 57, 100, 54, 80);
+        ctx.bezierCurveTo(72, 79, 85, 89, 90, 110);
         ctx.closePath();
         ctx.stroke();
 
-        // 右の葉
         ctx.beginPath();
         ctx.moveTo(90, 106);
-        ctx.bezierCurveTo(114, 105, 141, 88, 147, 53);
-        ctx.bezierCurveTo(119, 55, 99, 74, 90, 106);
+        ctx.bezierCurveTo(107, 105, 124, 94, 128, 72);
+        ctx.bezierCurveTo(110, 73, 97, 85, 90, 106);
         ctx.closePath();
         ctx.stroke();
+
+        // 右上の隙間にある星マーク（葉と同じグリーン）
+        const cx = 138;
+        const cy = 42;
+        const outerR = 16;
+        const innerR = 7;
+        ctx.fillStyle = '#467056';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
 
         link.href = canvas.toDataURL('image/png');
       } catch (e) {
