@@ -389,4 +389,366 @@
         }
 
         async function pullFromGas(notify) {
-// ... existing code ... -->
+            if (!state.gasUrl) {
+                if (notify) showToast('先にGASのURLを保存してください');
+                return;
+            }
+            try {
+                const res = await fetch(state.gasUrl, { method: 'GET' });
+                const data = await res.json();
+                const remote = data && data.data && data.data[STORAGE_KEY];
+                if (remote && remote.mealsByDate) {
+                    state.mealsByDate = remote.mealsByDate;
+                    if (remote.coachHistory) state.coachHistory = remote.coachHistory;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    localStorage.setItem(`${STORAGE_KEY}_backup`, JSON.stringify(state));
+                    renderAll();
+                    if (notify) showToast('GASから最新データを読み込みました');
+                } else if (notify) {
+                    showToast('同期データが見つかりませんでした');
+                }
+            } catch (e) {
+                if (notify) showToast('読み込みに失敗しました（GASの公開設定を確認してください）');
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function switchTab(tab) {
+            const tabs = ['dashboard', 'meals', 'weekly', 'coach'];
+            tabs.forEach(t => {
+                const sec = document.getElementById(`view-${t}`);
+                const btn = document.getElementById(`tab-${t}`);
+                if (sec) sec.classList.toggle('hidden', t !== tab);
+                if (btn) {
+                    const active = t === tab;
+                    btn.className = active
+                        ? 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-sage-600 text-sage-700 whitespace-nowrap'
+                        : 'tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap';
+                }
+            });
+            if (tab === 'weekly') renderWeekly();
+            if (tab === 'coach') renderCoach();
+        }
+
+        function estimateProtein(memo) {
+            const text = (memo || '').toLowerCase();
+            let g = 0;
+            if (/鶏|ささみ|胸肉|もも肉/.test(text)) g += 20;
+            if (/豚|牛|ラム|挽肉|ひき肉/.test(text)) g += 18;
+            if (/鮭|さば|鯖|いわし|まぐろ|魚|刺身|しらす/.test(text)) g += 18;
+            if (/卵|たまご|ゆで卵|目玉焼き|オムレツ/.test(text)) g += 6;
+            if (/納豆/.test(text)) g += 7;
+            if (/豆腐|厚揚げ|高野豆腐/.test(text)) g += 10;
+            if (/豆乳|ヨーグルト|牛乳|チーズ/.test(text)) g += 6;
+            if (/味噌汁|みそ汁/.test(text)) g += 3;
+            return g || 5;
+        }
+
+        function detectNutrientsFromMemo(memo) {
+            const text = (memo || '').toLowerCase();
+            const found = new Set();
+
+            if (/にんじん|人参|かぼちゃ|カボチャ|ほうれん草|小松菜|あおさ|卵|たまご|レバー|鮭/.test(text)) found.add('ビタミンA');
+            if (/豚|卵|たまご|納豆|玄米|きのこ|しいたけ|しめじ|まいたけ|バナナ|鮭|さば|鯖/.test(text)) found.add('ビタミンB群');
+            if (/あおさ|ほうれん草|ブロッコリー|枝豆|納豆|アボカド|いちご/.test(text)) found.add('葉酸');
+            if (/みかん|オレンジ|レモン|キウイ|いちご|ブロッコリー|パプリカ|じゃがいも|さつまいも/.test(text)) found.add('ビタミンC');
+            if (/鮭|さば|鯖|いわし|しらす|きのこ|しいたけ|まいたけ|卵|たまご/.test(text)) found.add('ビタミンD');
+            if (/ナッツ|アーモンド|アボカド|ごま|かぼちゃ|カボチャ|オリーブオイル|植物油/.test(text)) found.add('ビタミンE');
+            if (/納豆|あおさ|わかめ|小松菜|ほうれん草|ブロッコリー/.test(text)) found.add('ビタミンK');
+            if (/豆腐|納豆|牛乳|ヨーグルト|チーズ|しらす|小魚|小松菜|あおさ/.test(text)) found.add('カルシウム');
+            if (/レバー|赤身|あさり|しじみ|ひじき|納豆|小松菜|ほうれん草|あおさ/.test(text)) found.add('鉄分');
+            if (/豆腐|納豆|あおさ|わかめ|昆布|海藻|ごま|ナッツ|玄米/.test(text)) found.add('マグネシウム');
+            if (/牡蠣|牛肉|豚肉|卵|たまご|納豆|豆腐|チーズ|さば|鯖/.test(text)) found.add('亜鉛');
+            if (/バナナ|みかん|アボカド|じゃがいも|さつまいも|ほうれん草|あおさ|大根|トマト/.test(text)) found.add('カリウム');
+            if (/魚|鮭|さば|鯖|えび|かに|卵|たまご|ナッツ|あおさ/.test(text)) found.add('セレン');
+            if (/ごぼう|れんこん|きのこ|海藻|わかめ|あおさ|玄米|もち麦|豆|納豆|バナナ|りんご/.test(text)) found.add('食物繊維');
+            if (/さば|鯖|鮭|いわし|あじ|さんま|えごま|亜麻仁|くるみ/.test(text)) found.add('オメガ3');
+            if (/味噌|みそ|納豆|ヨーグルト|ぬか漬け|キムチ|チーズ|甘酒/.test(text)) found.add('発酵・腸活');
+            if (/豆腐|納豆|豆乳|油揚げ|厚揚げ|きな粉|味噌|みそ/.test(text)) found.add('イソフラボン');
+            if (/卵|たまご|豆腐|納豆|豆乳|鶏|魚|レバー/.test(text)) found.add('コリン');
+
+            return Array.from(found);
+        }
+
+        function renderNutrientTagButtons() {
+            const box = document.getElementById('nutrientTagButtons');
+            if (!box) return;
+            box.innerHTML = NUTRIENTS.map(n => {
+                const active = selectedNutrients.includes(n.key);
+                const cls = active
+                    ? 'bg-sage-600 text-white border-sage-600'
+                    : 'bg-warmgray-50 text-warmgray-700 border-warmgray-200 hover:bg-warmgray-100';
+                return `<button type="button" onclick="toggleNutrient('${n.key}')" class="text-xs px-2.5 py-1 rounded-full border transition ${cls}">${n.icon} ${n.key}</button>`;
+            }).join('');
+        }
+
+        function toggleNutrient(key) {
+            if (selectedNutrients.includes(key)) {
+                selectedNutrients = selectedNutrients.filter(k => k !== key);
+            } else {
+                selectedNutrients.push(key);
+            }
+            renderNutrientTagButtons();
+        }
+
+        function autoDetectNutrients(onlyIfEmpty) {
+            const memo = document.getElementById('mealMemoInput').value;
+            const detected = detectNutrientsFromMemo(memo);
+            if (!onlyIfEmpty || selectedNutrients.length === 0) {
+                selectedNutrients = detected;
+                renderNutrientTagButtons();
+            }
+            const proteinInput = document.getElementById('mealProteinInput');
+            if (!onlyIfEmpty || !proteinInput.value) {
+                proteinInput.value = estimateProtein(memo);
+            }
+        }
+
+        function openMealModal(mealType, mealId = null) {
+            editingMealId = mealId;
+            const list = state.mealsByDate[selectedDate] || [];
+            const target = mealId ? list.find(m => m.id === mealId) : null;
+
+            document.getElementById('mealModalTitle').textContent = target ? '食事を編集する' : '食事を記録する';
+            document.getElementById('mealTypeInput').value = target ? target.mealType : (mealType || 'breakfast');
+            document.getElementById('mealMemoInput').value = target ? target.memo : '';
+            document.getElementById('mealProteinInput').value = target ? (target.protein || '') : '';
+            selectedNutrients = target ? [...(target.nutrients || [])] : [];
+
+            renderNutrientTagButtons();
+            document.getElementById('mealModal').classList.remove('hidden');
+        }
+
+        function closeMealModal() {
+            document.getElementById('mealModal').classList.add('hidden');
+            editingMealId = null;
+        }
+
+        function saveMeal() {
+            const mealType = document.getElementById('mealTypeInput').value;
+            const memo = document.getElementById('mealMemoInput').value.trim();
+            if (!memo) {
+                showToast('食べたもの・食材を入力してください');
+                return;
+            }
+            const rawProtein = parseInt(document.getElementById('mealProteinInput').value, 10);
+            const protein = Number.isFinite(rawProtein) && rawProtein > 0 ? rawProtein : estimateProtein(memo);
+
+            if (!state.mealsByDate[selectedDate]) state.mealsByDate[selectedDate] = [];
+            const list = state.mealsByDate[selectedDate];
+
+            if (editingMealId) {
+                const idx = list.findIndex(m => m.id === editingMealId);
+                if (idx >= 0) {
+                    list[idx] = { ...list[idx], mealType, memo, protein, nutrients: [...selectedNutrients] };
+                }
+            } else {
+                list.push({
+                    id: 'meal-' + Date.now(),
+                    mealType,
+                    memo,
+                    protein,
+                    nutrients: [...selectedNutrients]
+                });
+            }
+
+            saveState();
+            closeMealModal();
+            renderAll();
+            showToast('食事ログを保存しました');
+        }
+
+        function deleteMeal(mealId) {
+            const list = state.mealsByDate[selectedDate] || [];
+            state.mealsByDate[selectedDate] = list.filter(m => m.id !== mealId);
+            saveState();
+            renderAll();
+            showToast('削除しました');
+        }
+
+        function openSyncModal() {
+            document.getElementById('gasUrlInput').value = state.gasUrl || '';
+            document.getElementById('syncModal').classList.remove('hidden');
+        }
+
+        function closeSyncModal() {
+            document.getElementById('syncModal').classList.add('hidden');
+        }
+
+        function saveGasUrl() {
+            state.gasUrl = (document.getElementById('gasUrlInput').value || '').trim();
+            saveState();
+            closeSyncModal();
+            showToast('同期設定を保存しました');
+            if (state.gasUrl) pullFromGas(false);
+        }
+
+        function renderSeasonMemo() {
+            const m = new Date().getMonth() + 1;
+            let badge = '冬（12〜2月）';
+            let text = '大根・白菜・ねぎ・ゆず・ぶり・たらなど、体を温める根菜や旬の魚介が活躍する季節。汁物に具材をたっぷり入れると満足感もアップします。';
+            if (m >= 3 && m <= 5) {
+                badge = '春（3〜5月）';
+                text = '菜の花・新玉ねぎ・たけのこ・あさりなど、冬の溜め込みを流す食材が旬。苦味や香りを活かした和え物がおすすめです。';
+            } else if (m >= 6 && m <= 8) {
+                badge = '夏（6〜8月）';
+                text = 'トマト・きゅうり・枝豆・オクラ・うなぎなど、水分とミネラルを補う食材が中心。冷たいものばかりにならないよう温かい汁物も少し添えて。';
+            } else if (m >= 9 && m <= 11) {
+                badge = '秋（9〜11月）';
+                text = 'きのこ類・さつまいも・秋鮭・さんま・栗など、食物繊維と良質な脂が豊富な季節。炊き込みやホイル焼きが手軽です。';
+            }
+            const b = document.getElementById('seasonBadge');
+            const t = document.getElementById('seasonMemoText');
+            if (b) b.textContent = badge;
+            if (t) t.textContent = text;
+        }
+
+        function renderAll() {
+            const meals = state.mealsByDate[selectedDate] || [];
+            const totalProtein = meals.reduce((sum, m) => sum + (Number(m.protein) || 0), 0);
+            const achievedSet = new Set();
+            meals.forEach(m => (m.nutrients || []).forEach(n => achievedSet.add(n)));
+
+            const pEl = document.getElementById('dashProtein');
+            const pBar = document.getElementById('dashProteinBar');
+            if (pEl) pEl.textContent = totalProtein;
+            if (pBar) pBar.style.width = `${Math.min(100, Math.round((totalProtein / 60) * 100))}%`;
+
+            const badge = document.getElementById('dashNutCountBadge');
+            const summary = document.getElementById('dashNutSummary');
+            if (badge) badge.textContent = `${achievedSet.size} / ${NUTRIENTS.length}`;
+            if (summary) {
+                summary.textContent = achievedSet.size > 0
+                    ? `達成中：${Array.from(achievedSet).slice(0, 6).join('、')}${achievedSet.size > 6 ? ' ほか' : ''}`
+                    : '食材を入力すると自動で栄養素が反映されます。';
+            }
+
+            const barsEl = document.getElementById('dashNutrientBars');
+            if (barsEl) {
+                barsEl.innerHTML = NUTRIENTS.map(n => {
+                    const ok = achievedSet.has(n.key);
+                    return `<div class="rounded-xl p-2.5 border text-xs ${ok ? 'bg-sage-50 border-sage-200 text-sage-700 font-semibold' : 'bg-warmgray-50 border-warmgray-100 text-warmgray-400'}">${n.icon} ${n.key}</div>`;
+                }).join('');
+            }
+
+            const missing = NUTRIENTS.filter(n => !achievedSet.has(n.key)).slice(0, 3);
+            const adviceEl = document.getElementById('dashAdviceList');
+            if (adviceEl) {
+                if (missing.length === 0) {
+                    adviceEl.innerHTML = '<li>今日の栄養タグはしっかり揃っています！水分補給と睡眠も意識してみてください。</li>';
+                } else {
+                    adviceEl.innerHTML = missing.map(n => `<li>・<strong>${n.key}</strong>：${n.tip}をひと品足すのがおすすめです。</li>`).join('');
+                }
+            }
+
+            ['breakfast', 'lunch', 'dinner'].forEach(type => {
+                const container = document.getElementById(`mealList-${type}`);
+                if (!container) return;
+                const items = meals.filter(m => m.mealType === type);
+                if (items.length === 0) {
+                    container.innerHTML = '<p class="text-xs text-warmgray-400 py-3">まだ記録がありません</p>';
+                    return;
+                }
+                container.innerHTML = items.map(item => `
+                    <div class="rounded-xl border border-warmgray-200 bg-linen/60 p-3 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <p class="text-xs sm:text-sm text-warmgray-800 font-medium leading-snug">${escapeHtml(item.memo)}</p>
+                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold shrink-0">${item.protein || 0}g</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            ${(item.nutrients || []).slice(0, 5).map(n => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-warmgray-200 text-warmgray-600">${n}</span>`).join('')}
+                        </div>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button onclick="openMealModal('${item.mealType}', '${item.id}')" class="text-[11px] text-sage-700 hover:underline">編集</button>
+                            <button onclick="deleteMeal('${item.id}')" class="text-[11px] text-warmgray-400 hover:text-terracotta-600">削除</button>
+                        </div>
+                    </div>
+                `).join('');
+            });
+
+            renderSeasonMemo();
+        }
+
+        function renderWeekly() {
+            const box = document.getElementById('weeklyBars');
+            const tips = document.getElementById('weeklyShoppingTips');
+            if (!box) return;
+            const days = [];
+            const base = new Date(selectedDate + 'T00:00:00');
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date(base);
+                d.setDate(base.getDate() - i);
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                const list = state.mealsByDate[key] || [];
+                const p = list.reduce((s, m) => s + (Number(m.protein) || 0), 0);
+                days.push({ key, p });
+            }
+            box.innerHTML = days.map(d => `
+                <div class="flex items-center gap-3 text-xs">
+                    <span class="w-24 text-warmgray-600 shrink-0">${d.key.slice(5)}</span>
+                    <div class="flex-1 h-3 bg-warmgray-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-sage-500 rounded-full" style="width:${Math.min(100, Math.round((d.p / 60) * 100))}%"></div>
+                    </div>
+                    <span class="w-12 text-right font-semibold text-warmgray-700">${d.p}g</span>
+                </div>
+            `).join('');
+
+            if (tips) {
+                const avg = Math.round(days.reduce((s, d) => s + d.p, 0) / 7);
+                tips.innerHTML = `<p class="font-semibold text-warmgray-800">直近7日間の平均タンパク質：約 ${avg}g / 日</p><p class="text-xs text-warmgray-600">買い出しでは「卵・納豆・豆腐・冷凍魚・きのこ」のどれか2つを常備しておくと、1週間バランスが崩れにくくなります。</p>`;
+            }
+        }
+
+        function renderCoach() {
+            const box = document.getElementById('coachMessages');
+            if (!box) return;
+            box.innerHTML = (state.coachHistory || []).map(m => `
+                <div class="rounded-2xl p-3.5 text-sm leading-relaxed ${m.role === 'user' ? 'bg-sage-600 text-white ml-8' : 'bg-linen text-warmgray-800 mr-8 border border-warmgray-200'}">${escapeHtml(m.text)}</div>
+            `).join('');
+        }
+
+        function generateCoachReply() {
+            const meals = state.mealsByDate[selectedDate] || [];
+            const totalProtein = meals.reduce((s, m) => s + (Number(m.protein) || 0), 0);
+            const achieved = new Set();
+            meals.forEach(m => (m.nutrients || []).forEach(n => achieved.add(n)));
+            const missing = NUTRIENTS.filter(n => !achieved.has(n.key)).slice(0, 3);
+
+            const reply = meals.length === 0
+                ? `${selectedDate} の食事記録がまだありません。まずは朝食や夕食の食材を1つ書いてみてくださいね。`
+                : `${selectedDate} のタンパク質目安は ${totalProtein}g、栄養タグは ${achieved.size}/${NUTRIENTS.length} 達成です。${missing.length ? `あと少し足すなら「${missing.map(m => m.key).join('・')}」を意識すると整いやすいです。` : 'とてもバランス良く整っています！'}`;
+
+            state.coachHistory = [...(state.coachHistory || []), { role: 'assistant', text: reply }];
+            saveState();
+            renderCoach();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('selectedDateInput');
+            if (dateInput) {
+                dateInput.value = selectedDate;
+                dateInput.addEventListener('change', (e) => {
+                    if (e.target.value) {
+                        selectedDate = e.target.value;
+                        renderAll();
+                    }
+                });
+            }
+            renderAll();
+            if (state.gasUrl) pullFromGas(false);
+        });
+    </script>
+</body>
+</html>
