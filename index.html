@@ -171,7 +171,7 @@
         </div>
       </div>
 
-      <!-- 1日のととのえルーティン流れ -->
+      <!-- 一日のととのえルーティン -->
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -183,10 +183,20 @@
         <div id="routineFlowGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
       </div>
 
-      <!-- 今日のひとことメモ -->
-      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
-        <label for="todayMemoInput" class="block text-sm font-bold text-warmgray-800 mb-1.5">今日のひとことメモ</label>
+      <!-- 今日のひとこと日記 -->
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <label for="todayMemoInput" class="block text-sm font-bold text-warmgray-800">今日のひとこと日記</label>
+            <p class="text-xs text-warmgray-500">気分を1つ選んで、短い行を残せます。下の一覧から過去の日も開けます。</p>
+          </div>
+          <div id="diaryMoodChips" class="flex flex-wrap gap-1.5"></div>
+        </div>
         <textarea id="todayMemoInput" rows="2" oninput="saveTodayMemo()" onchange="saveTodayMemo(true)" placeholder="朝の空気、体の軽さ、うれしかったことなど…" class="w-full text-sm rounded-xl border border-warmgray-200 p-2.5 focus:outline-none focus:border-sage-500"></textarea>
+        <div class="pt-2 border-t border-warmgray-100">
+          <div class="text-[11px] font-medium text-warmgray-500 mb-2">最近の日記（タップでその日に移動）</div>
+          <div id="recentDiaryList" class="space-y-1.5"></div>
+        </div>
       </div>
 
       <!-- 今日の栄養タグ -->
@@ -445,6 +455,7 @@
 
   <script>
     const STORAGE_KEY = 'totonoe_note_v1';
+    const MOOD_OPTIONS = ['スッキリ', 'おだやか', 'うれしい', 'ちょっと疲れ気味', '眠い'];
 
     // 50代からの身体で優先したい栄養素を先頭に配置
     const NUTRIENTS = [
@@ -468,14 +479,6 @@
     let currentMealSlot = '朝';
     let modalSelectedNutrients = new Set();
 
-    function saveTodayMemo(syncNow = false) {
-      const input = document.getElementById('todayMemoInput');
-      if (!input) return;
-      state.memosByDate[state.selectedDate] = input.value;
-      saveState();
-      if (syncNow) pushToGas();
-    }
-
     function shiftDateStr(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d + deltaDays);
@@ -495,6 +498,7 @@
         bodyByDate: {},
         habitsByDate: {},
         memosByDate: {},
+        moodsByDate: {},
         coachMessages: [
           {
             role: 'assistant',
@@ -596,11 +600,75 @@
       pushToGas();
     }
 
-    function saveTodayMemo() {
+    function setDiaryMood(mood) {
+      const d = state.selectedDate;
+      state.moodsByDate[d] = state.moodsByDate[d] === mood ? '' : mood;
+      saveState();
+      renderDiarySection();
+      pushToGas();
+    }
+
+    function saveTodayMemo(syncNow = false) {
       const input = document.getElementById('todayMemoInput');
       if (!input) return;
       state.memosByDate[state.selectedDate] = input.value;
       saveState();
+      renderRecentDiaryList();
+      if (syncNow) pushToGas();
+    }
+
+    function renderDiarySection() {
+      const d = state.selectedDate;
+      const currentMood = (state.moodsByDate && state.moodsByDate[d]) || '';
+      const moodWrap = document.getElementById('diaryMoodChips');
+      if (moodWrap) {
+        moodWrap.innerHTML = MOOD_OPTIONS.map(mood => {
+          const active = currentMood === mood;
+          return `
+            <button type="button" onclick="setDiaryMood('${escapeHtml(mood)}')" class="text-xs px-2.5 py-1 rounded-full border transition ${
+              active
+                ? 'bg-sage-600 text-white border-sage-600 font-medium'
+                : 'bg-warmgray-50 text-warmgray-700 border-warmgray-200 hover:bg-warmgray-100'
+            }">${escapeHtml(mood)}</button>
+          `;
+        }).join('');
+      }
+      renderRecentDiaryList();
+    }
+
+    function renderRecentDiaryList() {
+      const wrap = document.getElementById('recentDiaryList');
+      if (!wrap) return;
+      const dates = Array.from(new Set([
+        ...Object.keys(state.memosByDate || {}),
+        ...Object.keys(state.moodsByDate || {})
+      ]))
+        .filter(day => (state.memosByDate[day] && state.memosByDate[day].trim()) || (state.moodsByDate && state.moodsByDate[day]))
+        .sort((a, b) => b.localeCompare(a))
+        .slice(0, 5);
+
+      if (dates.length === 0) {
+        wrap.innerHTML = '<p class="text-xs text-warmgray-400">まだ日記はありません。上の気分やひとことを残してみてください。</p>';
+        return;
+      }
+
+      wrap.innerHTML = dates.map(day => {
+        const memo = (state.memosByDate[day] || '').trim();
+        const mood = (state.moodsByDate && state.moodsByDate[day]) || '';
+        const isSelected = day === state.selectedDate;
+        return `
+          <button type="button" onclick="state.selectedDate='${day}';saveState();renderAll();" class="w-full text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${
+            isSelected ? 'bg-sage-50 border-sage-300' : 'bg-warmgray-50 border-warmgray-200 hover:bg-warmgray-100'
+          }">
+            <div class="min-w-0 flex items-center gap-2">
+              <span class="text-xs font-bold text-warmgray-700 shrink-0">${day.slice(5)}</span>
+              ${mood ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-warmgray-200 text-sage-700 shrink-0">${escapeHtml(mood)}</span>` : ''}
+              <span class="text-xs text-warmgray-600 truncate">${escapeHtml(memo || '（気分のみ）')}</span>
+            </div>
+            <span class="text-[11px] text-warmgray-400 shrink-0">開く</span>
+          </button>
+        `;
+      }).join('');
     }
 
     // ==================== 食事モーダル＆自動栄養判定 ====================
@@ -1011,6 +1079,7 @@
 
       const memoInput = document.getElementById('todayMemoInput');
       if (memoInput) memoInput.value = state.memosByDate[d] || '';
+      renderDiarySection();
 
       // 今日の栄養タグ
       const collectedNutrients = new Set();
