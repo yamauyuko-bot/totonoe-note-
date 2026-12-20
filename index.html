@@ -92,14 +92,14 @@
       </div>
     </div>
 
-    <!-- 6タブバー -->
+    <!-- 6タブバー（今日・食事ログ・運動・ヨガ・体重・体調・AIととのえ相談・1週間バランス） -->
     <nav class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto" aria-label="メインナビゲーション">
       <button type="button" data-tab="today" onclick="switchTab('today')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-sage-600 text-white">今日</button>
-      <button type="button" data-tab="coach" onclick="switchTab('coach')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">AIととのえ相談</button>
       <button type="button" data-tab="meals" onclick="switchTab('meals')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">食事ログ</button>
       <button type="button" data-tab="activity" onclick="switchTab('activity')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">運動・ヨガ</button>
-      <button type="button" data-tab="week" onclick="switchTab('week')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">1週間バランス</button>
       <button type="button" data-tab="body" onclick="switchTab('body')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">体重・体調</button>
+      <button type="button" data-tab="coach" onclick="switchTab('coach')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">AIととのえ相談</button>
+      <button type="button" data-tab="week" onclick="switchTab('week')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">1週間バランス</button>
     </nav>
   </header>
 
@@ -130,25 +130,7 @@
           </div>
         </div>
 
-        <!-- 体重・体調 -->
-        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-warmgray-500">体重・コンディション</span>
-              <span id="todayTimingBadge" class="text-xs text-warmgray-500 bg-warmgray-100 px-2 py-0.5 rounded-full">未測定</span>
-            </div>
-            <div class="mt-2 flex items-baseline gap-2">
-              <span id="todayWeightVal" class="text-2xl font-bold text-warmgray-800">--.- kg</span>
-              <span id="todayWeightDiff" class="text-xs text-warmgray-500">前日比 --</span>
-            </div>
-            <p id="todayConditionText" class="mt-2 text-xs text-warmgray-600">体調メモ：まだ記録がありません</p>
-          </div>
-          <div class="mt-3 pt-3 border-t border-warmgray-100 flex gap-2">
-            <button type="button" onclick="switchTab('body')" class="flex-1 text-xs py-2 rounded-xl bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100 font-medium">体重・体調を記録</button>
-          </div>
-        </div>
-
-        <!-- 上段右：運動・ヨガ＋7日間リズム -->
+        <!-- 上段中：運動・ヨガ＋7日間リズム -->
         <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
@@ -167,6 +149,24 @@
           <div class="mt-3 pt-3 border-t border-warmgray-100 flex gap-2">
             <button type="button" onclick="openActivityModal('朝ヨガ', 15, '朝')" class="flex-1 text-xs py-2 rounded-xl bg-sage-600 text-white hover:bg-sage-700 font-medium">+ 朝ヨガ記録</button>
             <button type="button" onclick="switchTab('activity')" class="text-xs px-3 py-2 rounded-xl bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">詳細</button>
+          </div>
+        </div>
+
+        <!-- 体重・体調 -->
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-warmgray-500">体重・コンディション</span>
+              <span id="todayTimingBadge" class="text-xs text-warmgray-500 bg-warmgray-100 px-2 py-0.5 rounded-full">未測定</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="todayWeightVal" class="text-2xl font-bold text-warmgray-800">--.- kg</span>
+              <span id="todayWeightDiff" class="text-xs text-warmgray-500">前日比 --</span>
+            </div>
+            <p id="todayConditionText" class="mt-2 text-xs text-warmgray-600">体調メモ：まだ記録がありません</p>
+          </div>
+          <div class="mt-3 pt-3 border-t border-warmgray-100 flex gap-2">
+            <button type="button" onclick="switchTab('body')" class="flex-1 text-xs py-2 rounded-xl bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100 font-medium">体重・体調を記録</button>
           </div>
         </div>
       </div>
@@ -200,31 +200,7 @@
       </div>
     </section>
 
-    <!-- ==================== 2. AIととのえ相談 ==================== -->
-    <section id="panel-coach" class="tab-panel space-y-4">
-      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-bold text-warmgray-800">AIととのえ相談</h2>
-            <p class="text-xs text-warmgray-500">夜ごはんの相談から、ちょっとした気分転換まで気楽にどうぞ。</p>
-          </div>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="sendQuickCoach('今日の続きで、夜ごはんに何を足すとバランスが良い？')" class="text-xs px-3 py-1.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200 hover:bg-sage-100">夜ごはん相談</button>
-            <button type="button" onclick="sendQuickCoach('今日よかったことや、うれしい出来事を聞いてほしい')" class="text-xs px-3 py-1.5 rounded-full bg-warmgray-50 text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">うれしいことメモ</button>
-            <button type="button" onclick="sendQuickCoach('むくみ対策になる夜ごはんのアイデアは？')" class="text-xs px-3 py-1.5 rounded-full bg-warmgray-50 text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">むくみ対策の夜ごはん</button>
-          </div>
-        </div>
-
-        <div id="coachMessages" class="space-y-3 max-h-[420px] overflow-y-auto p-3 rounded-xl bg-warmgray-50 border border-warmgray-100"></div>
-
-        <form onsubmit="handleCoachSubmit(event)" class="flex gap-2">
-          <input id="coachInput" type="text" placeholder="例：昼は鮭おにぎりだったけど、夜はなに食べよう？ / 朝ヨガできた！" class="flex-1 text-sm rounded-xl border border-warmgray-200 bg-white px-3.5 py-2.5 focus:outline-none focus:border-sage-500" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">送信</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ==================== 3. 食事ログ ==================== -->
+    <!-- ==================== 2. 食事ログ ==================== -->
     <section id="panel-meals" class="tab-panel space-y-4">
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
@@ -243,7 +219,7 @@
       </div>
     </section>
 
-    <!-- ==================== 4. 運動・ヨガ ==================== -->
+    <!-- ==================== 3. 運動・ヨガ ==================== -->
     <section id="panel-activity" class="tab-panel space-y-4">
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <h2 class="text-base font-bold text-warmgray-800 mb-1">運動・ヨガ クイック記録</h2>
@@ -281,21 +257,7 @@
       </div>
     </section>
 
-    <!-- ==================== 5. 1週間バランス ==================== -->
-    <section id="panel-week" class="tab-panel space-y-4">
-      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-warmgray-800">1週間バランス</h2>
-            <p class="text-xs text-warmgray-500">日付をタップするとその日の記録に移動します。朝ヨガ・朝食・運動・夜ケアのつながりを確認。</p>
-          </div>
-          <div id="weekSummaryBadges" class="flex flex-wrap gap-1.5"></div>
-        </div>
-        <div id="weekMatrix" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
-      </div>
-    </section>
-
-    <!-- ==================== 6. 体重・体調 ==================== -->
+    <!-- ==================== 4. 体重・体調 ==================== -->
     <section id="panel-body" class="tab-panel space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
@@ -341,6 +303,44 @@
         </div>
         <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">保存する</button>
       </form>
+    </section>
+
+    <!-- ==================== 5. AIととのえ相談 ==================== -->
+    <section id="panel-coach" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-warmgray-800">AIととのえ相談</h2>
+            <p class="text-xs text-warmgray-500">夜ごはんの相談から、ちょっとした気分転換まで気楽にどうぞ。</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="sendQuickCoach('今日の続きで、夜ごはんに何を足すとバランスが良い？')" class="text-xs px-3 py-1.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200 hover:bg-sage-100">夜ごはん相談</button>
+            <button type="button" onclick="sendQuickCoach('今日よかったことや、うれしい出来事を聞いてほしい')" class="text-xs px-3 py-1.5 rounded-full bg-warmgray-50 text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">うれしいことメモ</button>
+            <button type="button" onclick="sendQuickCoach('むくみ対策になる夜ごはんのアイデアは？')" class="text-xs px-3 py-1.5 rounded-full bg-warmgray-50 text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">むくみ対策の夜ごはん</button>
+          </div>
+        </div>
+
+        <div id="coachMessages" class="space-y-3 max-h-[420px] overflow-y-auto p-3 rounded-xl bg-warmgray-50 border border-warmgray-100"></div>
+
+        <form onsubmit="handleCoachSubmit(event)" class="flex gap-2">
+          <input id="coachInput" type="text" placeholder="例：昼は鮭おにぎりだったけど、夜はなに食べよう？ / 朝ヨガできた！" class="flex-1 text-sm rounded-xl border border-warmgray-200 bg-white px-3.5 py-2.5 focus:outline-none focus:border-sage-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">送信</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 1週間バランス ==================== -->
+    <section id="panel-week" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-warmgray-800">1週間バランス</h2>
+            <p class="text-xs text-warmgray-500">日付をタップするとその日の記録に移動します。朝ヨガ・朝食・運動・夜ケアのつながりを確認。</p>
+          </div>
+          <div id="weekSummaryBadges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="weekMatrix" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+      </div>
     </section>
   </main>
 
@@ -589,18 +589,6 @@
       renderAll();
       showToast(current[key] ? '完了にしました' : '未完了に戻しました');
       pushToGas();
-    }
-
-    function handleRoutineStepClick(key) {
-      if (key === 'yoga') {
-        openActivityModal('朝ヨガ', 15, '朝');
-        return;
-      }
-      if (key === 'breakfast') {
-        openMealModalWithSlot('朝');
-        return;
-      }
-      toggleDailyHabit(key);
     }
 
     function saveTodayMemo() {
