@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ととのえノート" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" />
   <title>日々のととのえノート</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -466,6 +469,10 @@
       <div>
         <label for="gasUrlInput" class="block text-xs font-medium text-warmgray-600 mb-1">Google Apps Script WebアプリURL</label>
         <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-warmgray-500">iPhoneに送る専用リンクを作成できます</span>
+          <button type="button" onclick="copyShareUrlWithGas()" class="text-[11px] px-2.5 py-1 rounded-lg bg-warmgray-100 text-warmgray-700 hover:bg-warmgray-200 font-medium">連携リンクをコピー</button>
+        </div>
       </div>
       <div class="flex flex-wrap gap-2">
         <button type="button" onclick="saveGasUrlAndSync()" class="flex-1 py-2 px-3 rounded-xl bg-sage-600 text-white text-xs font-medium">URL保存＆送信</button>
@@ -1098,8 +1105,10 @@
           body: JSON.stringify(state)
         });
         updateSyncStatus('ok');
+        showToast('クラウドへ送信しました');
       } catch (e) {
         updateSyncStatus('error');
+        showToast('送信に失敗しました');
       }
     }
 
@@ -1129,11 +1138,55 @@
 
     function saveGasUrlAndSync() {
       const input = document.getElementById('gasUrlInput');
-      state.gasUrl = (input ? input.value : '').trim();
+      const rawUrl = (input ? input.value : '').trim();
+      if (rawUrl && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/.test(rawUrl)) {
+        showToast('末尾が /exec のGAS WebアプリURLを確認してください');
+        return;
+      }
+      state.gasUrl = rawUrl;
       saveState();
-      pushToGas();
+      if (state.gasUrl) {
+        pushToGas();
+      } else {
+        updateSyncStatus('idle');
+      }
       closeModal('syncModal');
       showToast('同期設定を保存しました');
+    }
+
+    function copyShareUrlWithGas() {
+      const input = document.getElementById('gasUrlInput');
+      const rawUrl = (input ? input.value : state.gasUrl || '').trim();
+      if (!rawUrl) {
+        showToast('先に同期URLを入力してください');
+        return;
+      }
+      const base = `${location.origin}${location.pathname}`;
+      const shareUrl = `${base}#gas=${encodeURIComponent(rawUrl)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl)
+          .then(() => showToast('iPhone用の連携リンクをコピーしました'))
+          .catch(() => showToast('コピーできませんでした'));
+      } else {
+        showToast('このブラウザでは自動コピーに非対応です');
+      }
+    }
+
+    function applyGasUrlFromHash() {
+      const hash = location.hash || '';
+      const match = hash.match(/gas=([^&]+)/);
+      if (!match) return;
+      try {
+        const decoded = decodeURIComponent(match[1]).trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec(\?.*)?$/.test(decoded)) {
+          state.gasUrl = decoded;
+          saveState();
+          history.replaceState(null, '', location.pathname + location.search);
+          showToast('同期URLを自動設定しました');
+        }
+      } catch (e) {
+        // 無効なハッシュは無視
+      }
     }
 
     function exportJson() {
@@ -1374,10 +1427,63 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      initAppleTouchIcon();
       initProteinOptions();
       initDurationOptions();
+      applyGasUrlFromHash();
       renderAll();
+      if (state.gasUrl) {
+        pullFromGas(false);
+      }
     });
+
+    function initAppleTouchIcon() {
+      const link = document.getElementById('appleTouchIcon');
+      if (!link) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        // 背景（あたたかい生成り色）
+        ctx.fillStyle = '#faf9f7';
+        ctx.fillRect(0, 0, 180, 180);
+
+        // 木の芽ピクトグラム（ヘッダーと同じセージ色）
+        ctx.strokeStyle = '#467056';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 茎
+        ctx.beginPath();
+        ctx.moveTo(90, 148);
+        ctx.lineTo(90, 106);
+        ctx.stroke();
+
+        // 左の葉
+        ctx.beginPath();
+        ctx.moveTo(90, 111);
+        ctx.bezierCurveTo(66, 111, 42, 98, 37, 68);
+        ctx.bezierCurveTo(64, 66, 83, 81, 90, 111);
+        ctx.closePath();
+        ctx.stroke();
+
+        // 右の葉
+        ctx.beginPath();
+        ctx.moveTo(90, 106);
+        ctx.bezierCurveTo(114, 105, 141, 88, 147, 53);
+        ctx.bezierCurveTo(119, 55, 99, 74, 90, 106);
+        ctx.closePath();
+        ctx.stroke();
+
+        link.href = canvas.toDataURL('image/png');
+      } catch (e) {
+        // アイコン生成に失敗してもアプリ動作には影響させない
+      }
+    }
   </script>
 </body>
 </html>
