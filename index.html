@@ -1,844 +1,1205 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日々の整えノート｜パーソナル・ウェルネス管理</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
-                    },
-                    colors: {
-                        linen: '#F7F5F0',
-                        warmgray: {
-                            50: '#FAF9F6',
-                            100: '#F2EFE9',
-                            200: '#E5E0D8',
-                            300: '#D3CCC0',
-                            400: '#A8A095',
-                            500: '#7D756B',
-                            600: '#5C554D',
-                            700: '#423D37',
-                            800: '#2B2723',
-                        },
-                        sage: {
-                            50: '#F2F6F3',
-                            100: '#E1ECE3',
-                            200: '#C3D8C7',
-                            500: '#6B9075',
-                            600: '#52735B',
-                            700: '#3D5744',
-                        },
-                        terracotta: {
-                            50: '#FBF3F0',
-                            100: '#F5E1DA',
-                            200: '#EBC2B4',
-                            500: '#C97B63',
-                            600: '#AD614A',
-                        }
-                    }
-                }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日々のととのえノート</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', 'sans-serif']
+          },
+          colors: {
+            sage: {
+              50: '#f3f7f4',
+              100: '#e3ede5',
+              200: '#c7dacc',
+              500: '#5a8a6b',
+              600: '#467056',
+              700: '#385945'
+            },
+            warmgray: {
+              50: '#faf9f7',
+              100: '#f2efe9',
+              200: '#e5e0d8',
+              400: '#9e978e',
+              500: '#787168',
+              700: '#4a453f',
+              800: '#332f2b'
             }
+          }
         }
-    </script>
-    <style>
-        body {
-            background-color: #F7F5F0;
-            color: #2B2723;
-            -webkit-font-smoothing: antialiased;
-        }
-        .card-shadow {
-            box-shadow: 0 4px 20px -2px rgba(43, 39, 35, 0.05), 0 1px 3px 0 rgba(43, 39, 35, 0.03);
-        }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #faf9f7;
+      color: #332f2b;
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    .modal-backdrop {
+      display: none;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen pb-14">
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-warmgray-800 text-white text-sm shadow-lg"></div>
 
-    <!-- ヘッダー -->
-    <header class="sticky top-0 z-30 bg-linen/90 backdrop-blur-md border-b border-warmgray-200">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-sage-600 text-white flex items-center justify-center font-bold text-sm shrink-0">整</div>
-                <div class="min-w-0">
-                    <h1 class="text-base sm:text-lg font-bold text-warmgray-800 tracking-tight truncate">日々の整えノート</h1>
-                    <p class="text-[11px] text-warmgray-500 hidden sm:block">50代からの美ボディ・栄養バランス記録</p>
-                </div>
-            </div>
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-warmgray-50/95 backdrop-blur border-b border-warmgray-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-sage-600 text-white flex items-center justify-center font-bold text-base shadow-sm">
+          整
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-warmgray-800 leading-tight">日々のととのえノート</h1>
+          <p class="text-xs text-warmgray-500">いつものヨガやストレッチで、美ボディの流れを保ちましょう。</p>
+        </div>
+      </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-                <input type="date" id="selectedDateInput" class="text-xs sm:text-sm bg-white border border-warmgray-200 rounded-xl px-2.5 py-1.5 text-warmgray-700 focus:outline-none focus:ring-2 focus:ring-sage-500">
-                <button onclick="openSyncModal()" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-white border border-warmgray-200 text-warmgray-700 hover:bg-warmgray-100 transition">
-                    自動同期設定
-                </button>
-            </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center bg-white border border-warmgray-200 rounded-xl px-1.5 py-1 shadow-xs">
+          <button type="button" onclick="shiftDate(-1)" class="px-2 py-1 text-sm text-warmgray-700 hover:bg-warmgray-100 rounded-lg" aria-label="前日">‹</button>
+          <input id="selectedDateInput" type="date" onchange="onDateInputChange()" class="text-xs sm:text-sm font-medium text-warmgray-800 bg-transparent px-1.5 focus:outline-none" />
+          <button type="button" onclick="shiftDate(1)" class="px-2 py-1 text-sm text-warmgray-700 hover:bg-warmgray-100 rounded-lg" aria-label="翌日">›</button>
+          <button type="button" onclick="goToday()" class="ml-1 text-xs px-2 py-1 rounded-lg bg-sage-50 text-sage-700 hover:bg-sage-100 font-medium">今日</button>
         </div>
 
-        <!-- ナビゲーションタブ -->
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1 overflow-x-auto no-scrollbar">
-            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-sage-600 text-sage-700 whitespace-nowrap">今日</button>
-            <button onclick="switchTab('meals')" id="tab-meals" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap">食事ログ</button>
-            <button onclick="switchTab('weekly')" id="tab-weekly" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap">1週間バランス</button>
-            <button onclick="switchTab('coach')" id="tab-coach" class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap">AI整え相談</button>
-        </div>
-    </header>
-
-    <!-- メイン -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-        <!-- トースト通知 -->
-        <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-warmgray-800 text-white text-xs sm:text-sm px-4 py-2.5 rounded-2xl shadow-lg"></div>
-
-        <!-- ダッシュボード -->
-        <section id="view-dashboard" class="space-y-6">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-warmgray-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-warmgray-500">今日のタンパク質目安</span>
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-sage-50 text-sage-700 font-medium">目標 60g</span>
-                    </div>
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="dashProtein" class="text-3xl font-bold text-warmgray-800">0</span>
-                        <span class="text-sm text-warmgray-500">g</span>
-                    </div>
-                    <div class="w-full h-2.5 bg-warmgray-100 rounded-full overflow-hidden mt-3">
-                        <div id="dashProteinBar" class="h-full bg-sage-500 rounded-full transition-all" style="width:0%"></div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-warmgray-100">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-medium text-warmgray-500">今日の栄養タグ達成</span>
-                        <span id="dashNutCountBadge" class="text-xs px-2 py-0.5 rounded-full bg-terracotta-50 text-terracotta-600 font-medium">0 / 18</span>
-                    </div>
-                    <p id="dashNutSummary" class="text-sm text-warmgray-700 leading-relaxed">食材を入力すると自動で栄養素が反映されます。</p>
-                </div>
-
-                <div class="bg-white rounded-2xl p-5 card-shadow border border-warmgray-100 flex flex-col justify-between">
-                    <div>
-                        <span class="text-xs font-medium text-warmgray-500">記録のしやすさ</span>
-                        <p class="text-sm font-semibold text-warmgray-800 mt-1">g数わからなくてもOK</p>
-                        <p class="text-xs text-warmgray-500 mt-1">朝・昼・夜の食材を書くだけで自動保存されます。</p>
-                    </div>
-                    <button onclick="openMealModal('breakfast')" class="mt-3 w-full py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-semibold transition">
-                        + 食事をすぐ記録する
-                    </button>
-                </div>
-            </div>
-
-            <!-- 50代以降に大切な栄養素メーター -->
-            <div class="bg-white rounded-2xl p-5 card-shadow border border-warmgray-100">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                    <div>
-                    <h2 class="text-lg font-bold text-warmgray-800">食事ログ</h2>
-                    <p class="text-xs text-warmgray-500">食べたものを書くだけで、栄養素タグとタンパク質目安が自動で反映されます。</p>
-                </div>
-                <div class="flex flex-wrap gap-2.5">
-                    <button type="button" onclick="openMealModal('breakfast')" class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-warmgray-800 hover:bg-amber-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">🌅</span>
-                        <span class="text-[11px] font-semibold">朝食</span>
-                    </button>
-                    <button type="button" onclick="openMealModal('lunch')" class="w-16 h-16 rounded-2xl bg-sky-50 border border-sky-200 text-warmgray-800 hover:bg-sky-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">☀️</span>
-                        <span class="text-[11px] font-semibold">昼食</span>
-                    </button>
-                    <button type="button" onclick="openMealModal('dinner')" class="w-16 h-16 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 hover:bg-sage-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">🌙</span>
-                        <span class="text-[11px] font-semibold">夕食</span>
-                    </button>
-                    <button type="button" onclick="openMealModal('snack')" class="w-16 h-16 rounded-2xl bg-terracotta-50 border border-terracotta-200 text-terracotta-700 hover:bg-terracotta-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">🍵</span>
-                        <span class="text-[11px] font-semibold">間食</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>🌅 朝食</span>
-                        <button type="button" onclick="openMealModal('breakfast')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-breakfast" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>☀️ 昼食</span>
-                        <button type="button" onclick="openMealModal('lunch')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-lunch" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>🌙 夕食</span>
-                        <button type="button" onclick="openMealModal('dinner')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-dinner" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>🍵 間食</span>
-                        <button type="button" onclick="openMealModal('snack')" class="text-xs text-terracotta-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-snack" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 食事ログ -->
-        <section id="view-meals" class="hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-warmgray-800">食事ログ</h2>
-                    <p class="text-xs text-warmgray-500">食べたものを書くだけで、栄養素タグとタンパク質目安が自動で反映されます。</p>
-                </div>
-                <div class="flex flex-wrap gap-2.5">
-                    <button type="button" onclick="openMealModal('breakfast')" class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-warmgray-800 hover:bg-amber-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">🌅</span>
-                        <span class="text-[11px] font-semibold">朝食</span>
-                    </button>
-                    <button type="button" onclick="openMealModal('lunch')" class="w-16 h-16 rounded-2xl bg-sky-50 border border-sky-200 text-warmgray-800 hover:bg-sky-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">☀️</span>
-                        <span class="text-[11px] font-semibold">昼食</span>
-                    </button>
-                    <button type="button" onclick="openMealModal('dinner')" class="w-16 h-16 rounded-2xl bg-sage-50 border border-sage-200 text-sage-800 hover:bg-sage-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">🌙</span>
-                        <span class="text-[11px] font-semibold">夕食</span>
-                    </button>
-                    <button type="button" onclick="openMealModal('snack')" class="w-16 h-16 rounded-2xl bg-terracotta-50 border border-terracotta-200 text-terracotta-700 hover:bg-terracotta-100 active:scale-95 transition flex flex-col items-center justify-center gap-1 shadow-sm">
-                        <span class="text-xl leading-none">🍵</span>
-                        <span class="text-[11px] font-semibold">間食</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>🌅 朝食</span>
-                        <button type="button" onclick="openMealModal('breakfast')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-breakfast" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>☀️ 昼食</span>
-                        <button type="button" onclick="openMealModal('lunch')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-lunch" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>🌙 夕食</span>
-                        <button type="button" onclick="openMealModal('dinner')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-dinner" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>🍵 間食</span>
-                        <button type="button" onclick="openMealModal('snack')" class="text-xs text-terracotta-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-snack" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 食事ログ（朝・昼・夜） -->
-        <section id="view-meals" class="hidden space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-lg font-bold text-warmgray-800">食事ログ</h2>
-                    <p class="text-xs text-warmgray-500">食べたものを書くだけで、栄養素タグとタンパク質目安が自動で反映されます。</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <button onclick="openMealModal('breakfast')" class="px-3 py-2 rounded-xl bg-white border border-warmgray-200 text-xs font-semibold text-warmgray-700 hover:bg-warmgray-100">+ 朝</button>
-                    <button onclick="openMealModal('lunch')" class="px-3 py-2 rounded-xl bg-white border border-warmgray-200 text-xs font-semibold text-warmgray-700 hover:bg-warmgray-100">+ 昼</button>
-                    <button onclick="openMealModal('dinner')" class="px-3 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700">+ 夜</button>
-                    <button onclick="openMealModal('snack')" class="px-3 py-2 rounded-xl bg-terracotta-500 text-white text-xs font-semibold hover:bg-terracotta-600">+ 間食</button>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>朝食</span>
-                        <button onclick="openMealModal('breakfast')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-breakfast" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>昼食</span>
-                        <button onclick="openMealModal('lunch')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-lunch" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>夕食</span>
-                        <button onclick="openMealModal('dinner')" class="text-xs text-sage-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-dinner" class="space-y-2.5"></div>
-                </div>
-                <div class="bg-white rounded-2xl p-4 card-shadow border border-warmgray-100">
-                    <h3 class="text-sm font-bold text-warmgray-800 mb-3 flex items-center justify-between">
-                        <span>間食</span>
-                        <button onclick="openMealModal('snack')" class="text-xs text-terracotta-600 hover:underline">追加</button>
-                    </h3>
-                    <div id="mealList-snack" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 1週間バランス -->
-        <section id="view-weekly" class="hidden space-y-5">
-            <div class="bg-white rounded-2xl p-5 card-shadow border border-warmgray-100">
-                <h2 class="text-base font-bold text-warmgray-800 mb-1">直近7日間の栄養バランス</h2>
-                <p class="text-xs text-warmgray-500 mb-4">外食が少ない自炊中心でも、1週間単位でローテーションできていればOKです。</p>
-                <div id="weeklyBars" class="space-y-3"></div>
-                <div id="weeklyShoppingTips" class="mt-5 pt-4 border-t border-warmgray-100 text-sm text-warmgray-700 space-y-1.5"></div>
-            </div>
-        </section>
-
-        <!-- AI整え相談 -->
-        <section id="view-coach" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-5 card-shadow border border-warmgray-100 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-base font-bold text-warmgray-800">AI栄養アドバイス（今日の記録ベース）</h2>
-                        <p class="text-xs text-warmgray-500">選択した日の食事から、足りない栄養素や献立のヒントをまとめます。</p>
-                    </div>
-                    <button onclick="generateCoachReply()" class="px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700">
-                        今日の記録を読み込んで診断
-                    </button>
-                </div>
-                <div id="coachMessages" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
-            </div>
-        </section>
-    </main>
-
-    <!-- 食事記録モーダル -->
-    <div id="mealModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between">
-                <h3 id="mealModalTitle" class="text-base font-bold text-warmgray-800">食事を記録する</h3>
-                <button onclick="closeMealModal()" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs text-warmgray-500 mb-1">時間帯</label>
-                    <select id="mealTypeInput" class="w-full border border-warmgray-200 rounded-xl px-3 py-2 text-sm bg-linen">
-                        <option value="breakfast">朝食</option>
-                        <option value="lunch">昼食</option>
-                        <option value="dinner">夕食</option>
-                        <option value="snack">間食</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs text-warmgray-500 mb-1">タンパク質目安（空欄で自動）</label>
-                    <input type="number" id="mealProteinInput" placeholder="自動推定" class="w-full border border-warmgray-200 rounded-xl px-3 py-2 text-sm bg-linen">
-                </div>
-            </div>
-
-            <div>
-                <label class="block text-xs text-warmgray-500 mb-1">食べたもの・食材（例：あおさの味噌汁、焼き鮭、納豆）</label>
-                <textarea id="mealMemoInput" rows="3" oninput="autoDetectNutrients(true)" placeholder="例：あおさの味噌汁、玄米、蒸し野菜、豆腐" class="w-full border border-warmgray-200 rounded-xl px-3 py-2 text-sm bg-linen focus:outline-none focus:ring-2 focus:ring-sage-500"></textarea>
-            </div>
-
-            <div>
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-warmgray-600">栄養タグ（自動チェック＋手動調整可）</span>
-                    <button type="button" onclick="autoDetectNutrients(false)" class="text-xs text-sage-700 font-medium hover:underline">再判定</button>
-                </div>
-                <div id="nutrientTagButtons" class="flex flex-wrap gap-1.5"></div>
-            </div>
-
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeMealModal()" class="px-4 py-2 rounded-xl border border-warmgray-200 text-xs font-medium text-warmgray-600">キャンセル</button>
-                <button onclick="saveMeal()" class="px-5 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold hover:bg-sage-700">保存する</button>
-            </div>
-        </div>
+        <button type="button" onclick="openSyncModal()" class="text-xs sm:text-sm px-3 py-2 rounded-xl bg-white border border-warmgray-200 text-warmgray-700 hover:bg-warmgray-100 flex items-center gap-1.5 shadow-xs">
+          <span>☁</span>
+          <span>同期・保存</span>
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-warmgray-400"></span>
+        </button>
+      </div>
     </div>
 
-    <!-- 自動同期設定モーダル -->
-    <div id="syncModal" class="fixed inset-0 z-50 hidden bg-black/40 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+    <!-- 6タブバー -->
+    <nav class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto" aria-label="メインナビゲーション">
+      <button type="button" data-tab="today" onclick="switchTab('today')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-sage-600 text-white">今日</button>
+      <button type="button" data-tab="coach" onclick="switchTab('coach')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">AIととのえ相談</button>
+      <button type="button" data-tab="meals" onclick="switchTab('meals')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">食事ログ</button>
+      <button type="button" data-tab="activity" onclick="switchTab('activity')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">運動・ヨガ</button>
+      <button type="button" data-tab="week" onclick="switchTab('week')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">1週間バランス</button>
+      <button type="button" data-tab="body" onclick="switchTab('body')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">体重・体調</button>
+    </nav>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+    <!-- ==================== 1. 今日 ==================== -->
+    <section id="panel-today" class="tab-panel active space-y-5">
+      <!-- 上段3カード -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 食事・たんぱく質 -->
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs flex flex-col justify-between">
+          <div>
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-warmgray-800">自動保存・同期設定</h3>
-                <button onclick="closeSyncModal()" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
+              <span class="text-xs font-medium text-warmgray-500">今日の食事・たんぱく質</span>
+              <span id="todayDateLabel" class="text-xs text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full"></span>
             </div>
-            <p class="text-xs text-warmgray-600 leading-relaxed">
-                このブラウザ内には自動で保存されます。iPhoneとPCでデータを揃えたい場合は、Google Apps ScriptのWebアプリURLを貼り付けてください。
-            </p>
-            <div>
-                <label class="block text-xs text-warmgray-500 mb-1">GAS Webアプリ URL（任意）</label>
-                <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-warmgray-200 rounded-xl px-3 py-2 text-xs bg-linen">
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="todayProteinVal" class="text-2xl font-bold text-warmgray-800">0g</span>
+              <span class="text-xs text-warmgray-500">/ 目安 60g</span>
             </div>
-            <div class="flex flex-wrap justify-between items-center gap-2">
-                <button onclick="pullFromGas(true)" class="px-3.5 py-2 rounded-xl border border-sage-200 bg-sage-50 text-sage-700 text-xs font-semibold hover:bg-sage-100">今すぐ読み込み</button>
-                <div class="flex gap-2">
-                    <button onclick="closeSyncModal()" class="px-3.5 py-2 rounded-xl border border-warmgray-200 text-xs text-warmgray-600">閉じる</button>
-                    <button onclick="saveGasUrl()" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-semibold">保存して同期</button>
-                </div>
+            <div class="mt-2.5 w-full h-2.5 bg-warmgray-100 rounded-full overflow-hidden">
+              <div id="todayProteinBar" class="h-full bg-sage-500 rounded-full transition-all" style="width: 0%"></div>
             </div>
+            <p id="todayMealSummary" class="mt-2.5 text-xs text-warmgray-500 line-clamp-2">まだ食事の記録がありません。</p>
+          </div>
+          <div class="mt-3 pt-3 border-t border-warmgray-100 flex gap-2">
+            <button type="button" onclick="openMealModalWithSlot('朝')" class="flex-1 text-xs py-2 rounded-xl bg-sage-50 text-sage-700 hover:bg-sage-100 font-medium">+ 朝・昼・夜を記録</button>
+            <button type="button" onclick="switchTab('meals')" class="text-xs px-3 py-2 rounded-xl bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">一覧</button>
+          </div>
         </div>
+
+        <!-- 体重・体調 -->
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-warmgray-500">体重・コンディション</span>
+              <span id="todayTimingBadge" class="text-xs text-warmgray-500 bg-warmgray-100 px-2 py-0.5 rounded-full">未測定</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="todayWeightVal" class="text-2xl font-bold text-warmgray-800">--.- kg</span>
+              <span id="todayWeightDiff" class="text-xs text-warmgray-500">前日比 --</span>
+            </div>
+            <p id="todayConditionText" class="mt-2 text-xs text-warmgray-600">体調メモ：まだ記録がありません</p>
+          </div>
+          <div class="mt-3 pt-3 border-t border-warmgray-100 flex gap-2">
+            <button type="button" onclick="switchTab('body')" class="flex-1 text-xs py-2 rounded-xl bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100 font-medium">体重・体調を記録</button>
+          </div>
+        </div>
+
+        <!-- 上段右：運動・ヨガ＋7日間リズム -->
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-warmgray-500">運動・ヨガ</span>
+              <span id="todayYogaBadge" class="text-xs text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full">朝ヨガ待ち</span>
+            </div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="todayActivityMins" class="text-2xl font-bold text-warmgray-800">0分</span>
+              <span id="todayActivityCount" class="text-xs text-warmgray-500">0件</span>
+            </div>
+            <div class="mt-2.5">
+              <div class="text-[11px] text-warmgray-500 mb-1">直近7日間のヨガ・ととのえリズム</div>
+              <div id="todayWeekDots" class="grid grid-cols-7 gap-1"></div>
+            </div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-warmgray-100 flex gap-2">
+            <button type="button" onclick="openActivityModal('朝ヨガ', 15, '朝')" class="flex-1 text-xs py-2 rounded-xl bg-sage-600 text-white hover:bg-sage-700 font-medium">+ 朝ヨガ記録</button>
+            <button type="button" onclick="switchTab('activity')" class="text-xs px-3 py-2 rounded-xl bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">詳細</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1日のととのえルーティン流れ -->
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-warmgray-800">1日のととのえルーティン流れ</h2>
+            <p class="text-xs text-warmgray-500">朝起きてからヨガ→朝食→サプリ→瞑想→入浴→ストレッチのつながり</p>
+          </div>
+          <span id="routineScoreBadge" class="text-xs font-medium px-3 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200">達成 0 / 6</span>
+        </div>
+        <div id="routineFlowGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+      </div>
+
+      <!-- 習慣トグル＆今日の栄養タグ -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+          <h2 class="text-sm font-bold text-warmgray-800 mb-3">今日のととのえ習慣チェック</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="habitSupplementBtn" onclick="toggleDailyHabit('supplement')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-warmgray-800">朝食後のサプリ</div>
+                <div class="text-[11px] text-warmgray-500">ビタミン・ミネラル補給</div>
+              </div>
+              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
+            </button>
+
+            <button type="button" id="habitBathBtn" onclick="toggleDailyHabit('bath')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-warmgray-800">夜の入浴</div>
+                <div class="text-[11px] text-warmgray-500">湯船で深部体温をリセット</div>
+              </div>
+              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
+            </button>
+
+            <button type="button" id="habitStretchBtn" onclick="toggleDailyHabit('stretch')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-warmgray-800">寝る前のストレッチ</div>
+                <div class="text-[11px] text-warmgray-500">股関節・背中をゆるめる</div>
+              </div>
+              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
+            </button>
+
+            <button type="button" id="habitMeditationBtn" onclick="toggleDailyHabit('meditation')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-warmgray-800">瞑想</div>
+                <div class="text-[11px] text-warmgray-500">呼吸をととのえて静かな時間</div>
+              </div>
+              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
+            </button>
+          </div>
+
+          <div class="mt-4">
+            <label for="todayMemoInput" class="block text-xs font-medium text-warmgray-600 mb-1.5">今日のひとことメモ</label>
+            <textarea id="todayMemoInput" rows="2" onchange="saveTodayMemo()" placeholder="朝の空気、体の軽さ、うれしかったことなど…" class="w-full text-sm rounded-xl border border-warmgray-200 p-2.5 focus:outline-none focus:border-sage-500"></textarea>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ（51歳からの重要栄養素を優先）</h2>
+            <button type="button" onclick="switchTab('meals')" class="text-xs text-sage-700 hover:underline">食事ログへ</button>
+          </div>
+          <p class="text-xs text-warmgray-500 mb-3">★は51歳からの身体で意識したい栄養素です。食事記録のメニュー名から自動判定されます。</p>
+          <div id="todayNutrientTags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. AIととのえ相談 ==================== -->
+    <section id="panel-coach" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-warmgray-800">AIととのえ相談</h2>
+            <p class="text-xs text-warmgray-500">夜ごはんの相談から、ちょっとした気分転換まで気楽にどうぞ。</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="sendQuickCoach('今日の続きで、夜ごはんに何を足すとバランスが良い？')" class="text-xs px-3 py-1.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200 hover:bg-sage-100">夜ごはん相談</button>
+            <button type="button" onclick="sendQuickCoach('今日よかったことや、うれしい出来事を聞いてほしい')" class="text-xs px-3 py-1.5 rounded-full bg-warmgray-50 text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">うれしいことメモ</button>
+            <button type="button" onclick="sendQuickCoach('むくみ対策になる夜ごはんのアイデアは？')" class="text-xs px-3 py-1.5 rounded-full bg-warmgray-50 text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">むくみ対策の夜ごはん</button>
+          </div>
+        </div>
+
+        <div id="coachMessages" class="space-y-3 max-h-[420px] overflow-y-auto p-3 rounded-xl bg-warmgray-50 border border-warmgray-100"></div>
+
+        <form onsubmit="handleCoachSubmit(event)" class="flex gap-2">
+          <input id="coachInput" type="text" placeholder="例：昼は鮭おにぎりだったけど、夜はなに食べよう？ / 朝ヨガできた！" class="flex-1 text-sm rounded-xl border border-warmgray-200 bg-white px-3.5 py-2.5 focus:outline-none focus:border-sage-500" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">送信</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 食事ログ ==================== -->
+    <section id="panel-meals" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-warmgray-800">食事ログ</h2>
+            <p class="text-xs text-warmgray-500">朝・昼・夜・間食を選んで記録。メニュー名から栄養素を自動判定します。</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="openMealModalWithSlot('朝')" class="text-xs px-3 py-2 rounded-xl bg-sage-600 text-white font-medium hover:bg-sage-700">+ 朝</button>
+            <button type="button" onclick="openMealModalWithSlot('昼')" class="text-xs px-3 py-2 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 font-medium hover:bg-sage-100">+ 昼</button>
+            <button type="button" onclick="openMealModalWithSlot('夜')" class="text-xs px-3 py-2 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 font-medium hover:bg-sage-100">+ 夜</button>
+            <button type="button" onclick="openMealModalWithSlot('間食')" class="text-xs px-3 py-2 rounded-xl bg-warmgray-100 text-warmgray-700 font-medium hover:bg-warmgray-200">+ 間食</button>
+          </div>
+        </div>
+        <div id="mealList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 運動・ヨガ ==================== -->
+    <section id="panel-activity" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <h2 class="text-base font-bold text-warmgray-800 mb-1">運動・ヨガ クイック記録</h2>
+        <p class="text-xs text-warmgray-500 mb-4">ボタンを押すと時間（最大120分）と時間帯を選んで記録できます。</p>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5">
+          <button type="button" onclick="openActivityModal('朝ヨガ', 15, '朝')" class="p-3.5 rounded-2xl bg-sage-50 border border-sage-200 text-left hover:bg-sage-100">
+            <div class="text-sm font-bold text-sage-800">朝ヨガ</div>
+            <div class="text-xs text-sage-600">目安 15分・朝</div>
+          </button>
+          <button type="button" onclick="openActivityModal('ストレッチ', 10, '夜')" class="p-3.5 rounded-2xl bg-warmgray-50 border border-warmgray-200 text-left hover:bg-warmgray-100">
+            <div class="text-sm font-bold text-warmgray-800">ストレッチ</div>
+            <div class="text-xs text-warmgray-500">目安 10分・寝る前</div>
+          </button>
+          <button type="button" onclick="openActivityModal('瞑想', 10, '朝')" class="p-3.5 rounded-2xl bg-warmgray-50 border border-warmgray-200 text-left hover:bg-warmgray-100">
+            <div class="text-sm font-bold text-warmgray-800">瞑想</div>
+            <div class="text-xs text-warmgray-500">目安 10分・呼吸</div>
+          </button>
+          <button type="button" onclick="openActivityModal('ウォーキング', 30, '日中')" class="p-3.5 rounded-2xl bg-warmgray-50 border border-warmgray-200 text-left hover:bg-warmgray-100">
+            <div class="text-sm font-bold text-warmgray-800">ウォーキング</div>
+            <div class="text-xs text-warmgray-500">目安 30分・お散歩</div>
+          </button>
+          <button type="button" onclick="openActivityModal('ヨガレッスン', 60, '日中')" class="p-3.5 rounded-2xl bg-warmgray-50 border border-warmgray-200 text-left hover:bg-warmgray-100">
+            <div class="text-sm font-bold text-warmgray-800">ヨガレッスン</div>
+            <div class="text-xs text-warmgray-500">目安 60分・スタジオ</div>
+          </button>
+          <button type="button" onclick="openActivityModal('合氣道', 90, '夕方')" class="p-3.5 rounded-2xl bg-warmgray-50 border border-warmgray-200 text-left hover:bg-warmgray-100">
+            <div class="text-sm font-bold text-warmgray-800">合氣道</div>
+            <div class="text-xs text-warmgray-500">目安 90分・稽古</div>
+          </button>
+        </div>
+
+        <h3 class="text-sm font-bold text-warmgray-800 mb-2">選択日の記録一覧</h3>
+        <div id="activityList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 1週間バランス ==================== -->
+    <section id="panel-week" class="tab-panel space-y-4">
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-warmgray-800">1週間バランス</h2>
+            <p class="text-xs text-warmgray-500">日付をタップするとその日の記録に移動します。朝ヨガ・朝食・運動・夜ケアのつながりを確認。</p>
+          </div>
+          <div id="weekSummaryBadges" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="weekMatrix" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. 体重・体調 ==================== -->
+    <section id="panel-body" class="tab-panel space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
+          <div class="text-xs text-warmgray-500">選択日の体重</div>
+          <div id="bodyCurrentWeight" class="text-2xl font-bold text-warmgray-800 mt-1">--.- kg</div>
+          <div id="bodyDiffText" class="text-xs text-warmgray-500 mt-1">前日比 --</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
+          <div class="text-xs text-warmgray-500">体脂肪率・測定タイミング</div>
+          <div id="bodyFatVal" class="text-2xl font-bold text-warmgray-800 mt-1">--.- %</div>
+          <div id="bodyTimingVal" class="text-xs text-warmgray-500 mt-1">未設定</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
+          <div class="text-xs text-warmgray-500">体調・むくみメモ</div>
+          <div id="bodyConditionPreview" class="text-sm font-medium text-warmgray-800 mt-1.5">まだ記録がありません</div>
+        </div>
+      </div>
+
+      <form onsubmit="saveBodyRecord(event)" class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs space-y-4">
+        <h2 class="text-base font-bold text-warmgray-800">体重・体調を記録</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="bodyWeightInput" class="block text-xs font-medium text-warmgray-600 mb-1">体重 (kg)</label>
+            <input id="bodyWeightInput" type="number" step="0.1" placeholder="52.4" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="bodyFatInput" class="block text-xs font-medium text-warmgray-600 mb-1">体脂肪率 (%)</label>
+            <input id="bodyFatInput" type="number" step="0.1" placeholder="24.5" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label for="bodyTimingSelect" class="block text-xs font-medium text-warmgray-600 mb-1">測定タイミング</label>
+            <select id="bodyTimingSelect" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm bg-white">
+              <option value="朝・トイレ後">朝・トイレ後</option>
+              <option value="朝ヨガ後">朝ヨガ後</option>
+              <option value="夜・入浴前">夜・入浴前</option>
+              <option value="就寝前">就寝前</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="bodyConditionInput" class="block text-xs font-medium text-warmgray-600 mb-1">体調・むくみ・睡眠メモ</label>
+          <input id="bodyConditionInput" type="text" placeholder="例：脚が軽い、よく眠れた、少しむくみ気味" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+        </div>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">保存する</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- ==================== 食事モーダル ==================== -->
+  <div id="mealModal" class="modal-backdrop fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-warmgray-800">食事を記録</h3>
+        <button type="button" onclick="closeModal('mealModal')" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-warmgray-600 mb-1.5">時間帯</div>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-slot="朝" onclick="selectMealSlot('朝')" class="meal-slot-btn py-2 rounded-xl text-xs font-medium border">朝</button>
+          <button type="button" data-slot="昼" onclick="selectMealSlot('昼')" class="meal-slot-btn py-2 rounded-xl text-xs font-medium border">昼</button>
+          <button type="button" data-slot="夜" onclick="selectMealSlot('夜')" class="meal-slot-btn py-2 rounded-xl text-xs font-medium border">夜</button>
+          <button type="button" data-slot="間食" onclick="selectMealSlot('間食')" class="meal-slot-btn py-2 rounded-xl text-xs font-medium border">間食</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="sm:col-span-2">
+          <label for="mealNameInput" class="block text-xs font-medium text-warmgray-600 mb-1">メニュー・食材</label>
+          <input id="mealNameInput" type="text" oninput="onMealNameInput()" placeholder="例：焼き鮭、納豆、味噌汁、豆腐、ブロッコリー" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label for="mealProteinInput" class="block text-xs font-medium text-warmgray-600 mb-1">たんぱく質 (g)</label>
+          <input id="mealProteinInput" type="number" min="0" step="1" value="20" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-warmgray-600">栄養タグ（入力で自動選択・手動調整可）</span>
+          <span id="autoDetectHint" class="text-[11px] text-sage-700">自動判定待機中</span>
+        </div>
+        <div id="mealNutrientCheckboxes" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('mealModal')" class="px-4 py-2 rounded-xl text-sm bg-warmgray-100 text-warmgray-700">キャンセル</button>
+        <button type="button" onclick="saveMeal()" class="px-4 py-2 rounded-xl text-sm bg-sage-600 text-white font-medium hover:bg-sage-700">保存する</button>
+      </div>
     </div>
+  </div>
 
-    <script>
-        const STORAGE_KEY = 'totonoe_wellness_v2';
-        const NUTRIENTS = [
-            { key: 'ビタミンA', icon: '🥕', tip: 'にんじん・かぼちゃ・あおさ' },
-            { key: 'ビタミンB群', icon: '⚡', tip: '豚肉・卵・納豆・きのこ' },
-            { key: '葉酸', icon: '🌿', tip: 'あおさ・ほうれん草・枝豆' },
-            { key: 'ビタミンC', icon: '🍋', tip: 'パプリカ・ブロッコリー・柑橘' },
-            { key: 'ビタミンD', icon: '☀️', tip: '鮭・しらす・きのこ類・卵' },
-            { key: 'ビタミンE', icon: '✨', tip: 'ナッツ・アボカド・ごま' },
-            { key: 'ビタミンK', icon: '🥬', tip: '納豆・あおさ・小松菜' },
-            { key: 'カルシウム', icon: '🦴', tip: '豆腐・あおさ・小魚・小松菜' },
-            { key: '鉄分', icon: '🩸', tip: 'あおさ・赤身・ひじき・納豆' },
-            { key: 'マグネシウム', icon: '💎', tip: '豆腐・海藻・ごま・ナッツ' },
-            { key: '亜鉛', icon: '🌱', tip: '卵・豆腐・納豆・さば' },
-            { key: 'カリウム', icon: '💧', tip: 'あおさ・大根・アボカド' },
-            { key: 'セレン', icon: '🛡️', tip: 'あおさ・魚介・卵・ナッツ' },
-            { key: '食物繊維', icon: '🌾', tip: '海藻・きのこ・根菜・もち麦' },
-            { key: 'オメガ3', icon: '🐟', tip: 'さば・鮭・いわし・えごま' },
-            { key: '発酵・腸活', icon: '🫙', tip: '味噌・納豆・ぬか漬け' },
-            { key: 'イソフラボン', icon: '🫘', tip: '豆腐・納豆・豆乳・味噌' },
-            { key: 'コリン', icon: '🧠', tip: '卵・大豆製品・魚介' }
-        ];
+  <!-- ==================== 運動・ヨガモーダル ==================== -->
+  <div id="activityModal" class="modal-backdrop fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-warmgray-800">運動・ヨガを記録</h3>
+        <button type="button" onclick="closeModal('activityModal')" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
+      </div>
+      <div>
+        <label for="activityNameInput" class="block text-xs font-medium text-warmgray-600 mb-1">種目</label>
+        <input id="activityNameInput" type="text" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="activityDurationSelect" class="block text-xs font-medium text-warmgray-600 mb-1">時間（分）</label>
+          <select id="activityDurationSelect" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm bg-white"></select>
+        </div>
+        <div>
+          <label for="activityTimeOfDaySelect" class="block text-xs font-medium text-warmgray-600 mb-1">時間帯</label>
+          <select id="activityTimeOfDaySelect" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm bg-white">
+            <option value="朝">朝（朝食前・起きてすぐ）</option>
+            <option value="日中">日中・レッスン</option>
+            <option value="夕方">夕方・稽古</option>
+            <option value="夜">夜・寝る前</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('activityModal')" class="px-4 py-2 rounded-xl text-sm bg-warmgray-100 text-warmgray-700">キャンセル</button>
+        <button type="button" onclick="saveActivity()" class="px-4 py-2 rounded-xl text-sm bg-sage-600 text-white font-medium hover:bg-sage-700">保存する</button>
+      </div>
+    </div>
+  </div>
 
-        function todayStr() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  <!-- ==================== 同期・保存モーダル ==================== -->
+  <div id="syncModal" class="modal-backdrop fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-warmgray-800">同期・バックアップ</h3>
+        <button type="button" onclick="closeModal('syncModal')" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
+      </div>
+      <div>
+        <label for="gasUrlInput" class="block text-xs font-medium text-warmgray-600 mb-1">Google Apps Script WebアプリURL</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="saveGasUrlAndSync()" class="flex-1 py-2 px-3 rounded-xl bg-sage-600 text-white text-xs font-medium">URL保存＆送信</button>
+        <button type="button" onclick="exportJson()" class="py-2 px-3 rounded-xl bg-warmgray-100 text-warmgray-700 text-xs font-medium">JSON書き出し</button>
+        <label class="py-2 px-3 rounded-xl bg-warmgray-100 text-warmgray-700 text-xs font-medium cursor-pointer">
+          JSON読み込み
+          <input type="file" accept=".json" onchange="importJson(event)" class="hidden" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'totonoe_note_v1';
+
+    // 51歳からの身体で優先したい栄養素を先頭に配置
+    const NUTRIENTS = [
+      { id: 'protein', label: 'たんぱく質', priority: true, keywords: ['鶏', '豚', '牛', '鮭', 'さけ', '鯖', 'さば', '鮪', 'まぐろ', '卵', 'たまご', '豆腐', '納豆', '枝豆', 'ギリシャヨーグルト', 'プロテイン', '魚', '肉', 'エビ', 'いか'] },
+      { id: 'calcium', label: 'カルシウム', priority: true, keywords: ['牛乳', 'ヨーグルト', 'チーズ', '小松菜', 'しらす', '桜えび', 'ひじき', '豆腐', '厚揚げ'] },
+      { id: 'iron', label: '鉄分', priority: true, keywords: ['レバー', 'あさり', 'しじみ', 'ほうれん草', '小松菜', '納豆', '赤身', 'ひじき', 'プルーン'] },
+      { id: 'isoflavone', label: '大豆イソフラボン', priority: true, keywords: ['豆腐', '納豆', '豆乳', '味噌', 'みそ', '油揚げ', '厚揚げ', 'きなこ', '枝豆'] },
+      { id: 'vitaminD', label: 'ビタミンD', priority: true, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', 'しらす', 'きのこ', 'しいたけ', '舞茸', '卵'] },
+      { id: 'omega3', label: 'オメガ3', priority: true, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', '青魚', 'えごま', '亜麻仁', 'くるみ', 'チアシード'] },
+      { id: 'fiber', label: '食物繊維', priority: true, keywords: ['ごぼう', 'ブロッコリー', 'キャベツ', 'きのこ', '海藻', 'わかめ', 'もち麦', '玄米', 'オートミール', '豆', 'さつまいも', 'アボカド'] },
+      { id: 'fermented', label: '発酵食品', priority: true, keywords: ['納豆', '味噌', 'みそ', 'ヨーグルト', 'キムチ', 'ぬか漬け', 'チーズ', '甘酒', '塩麹'] },
+      { id: 'magnesium', label: 'マグネシウム', priority: false, keywords: ['アーモンド', 'ナッツ', '海藻', 'わかめ', '豆腐', '玄米', 'バナナ', 'カカオ'] },
+      { id: 'zinc', label: '亜鉛', priority: false, keywords: ['牡蠣', 'かき', '牛肉', '卵', 'カシューナッツ', 'チーズ'] },
+      { id: 'potassium', label: 'カリウム', priority: false, keywords: ['バナナ', 'アボカド', 'ほうれん草', 'きゅうり', 'トマト', 'スイカ', '海藻'] },
+      { id: 'vitaminB', label: 'ビタミンB群', priority: false, keywords: ['豚肉', '玄米', '卵', 'バナナ', 'レバー', 'まぐろ'] },
+      { id: 'vitaminC', label: 'ビタミンC', priority: false, keywords: ['キウイ', 'いちご', 'レモン', 'ブロッコリー', 'パプリカ', '柑橘'] },
+      { id: 'hydration', label: '水分・白湯', priority: false, keywords: ['白湯', 'お茶', 'ハーブティー', 'スープ', '味噌汁', '水'] }
+    ];
+
+    let state = loadState();
+    let currentMealSlot = '朝';
+    let modalSelectedNutrients = new Set();
+
+    function todayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + deltaDays);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function createDefaultState() {
+      return {
+        selectedDate: todayStr(),
+        mealsByDate: {},
+        activitiesByDate: {},
+        bodyByDate: {},
+        habitsByDate: {},
+        memosByDate: {},
+        coachMessages: [
+          {
+            role: 'assistant',
+            text: 'こんにちは。ここは気楽な息抜きスペースです。夜ごはんの相談でも、ちょっとしたうれしい出来事でも、気が向いたときに声をかけてくださいね。'
+          }
+        ],
+        gasUrl: ''
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...createDefaultState(), ...parsed, selectedDate: parsed.selectedDate || todayStr() };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('保存領域に空きがありません');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`panel-${tabId}`);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabId;
+        btn.className = isActive
+          ? 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-sage-600 text-white'
+          : 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100';
+      });
+    }
+
+    function shiftDate(delta) {
+      state.selectedDate = shiftDateStr(state.selectedDate, delta);
+      saveState();
+      renderAll();
+    }
+
+    function goToday() {
+      state.selectedDate = todayStr();
+      saveState();
+      renderAll();
+    }
+
+    function onDateInputChange() {
+      const input = document.getElementById('selectedDateInput');
+      if (input && input.value) {
+        state.selectedDate = input.value;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function getHabits(dateStr) {
+      return {
+        supplement: false,
+        bath: false,
+        stretch: false,
+        meditation: false,
+        ...(state.habitsByDate[dateStr] || {})
+      };
+    }
+
+    function toggleDailyHabit(key) {
+      const d = state.selectedDate;
+      const current = getHabits(d);
+      current[key] = !current[key];
+      state.habitsByDate[d] = current;
+      saveState();
+      renderAll();
+      pushToGas();
+    }
+
+    function saveTodayMemo() {
+      const input = document.getElementById('todayMemoInput');
+      if (!input) return;
+      state.memosByDate[state.selectedDate] = input.value;
+      saveState();
+    }
+
+    // ==================== 食事モーダル＆自動栄養判定 ====================
+    function openMealModalWithSlot(slot) {
+      currentMealSlot = slot || '朝';
+      const nameInput = document.getElementById('mealNameInput');
+      const proteinInput = document.getElementById('mealProteinInput');
+      if (nameInput) nameInput.value = '';
+      if (proteinInput) proteinInput.value = slot === '間食' ? '8' : '20';
+      modalSelectedNutrients = new Set();
+      renderMealSlotButtons();
+      renderMealNutrientCheckboxes();
+      const hint = document.getElementById('autoDetectHint');
+      if (hint) hint.textContent = '自動判定待機中';
+      openModal('mealModal');
+    }
+
+    function selectMealSlot(slot) {
+      currentMealSlot = slot;
+      renderMealSlotButtons();
+    }
+
+    function renderMealSlotButtons() {
+      document.querySelectorAll('.meal-slot-btn').forEach(btn => {
+        const active = btn.dataset.slot === currentMealSlot;
+        btn.className = active
+          ? 'meal-slot-btn py-2 rounded-xl text-xs font-medium border bg-sage-600 text-white border-sage-600'
+          : 'meal-slot-btn py-2 rounded-xl text-xs font-medium border bg-white text-warmgray-700 border-warmgray-200 hover:bg-warmgray-50';
+      });
+    }
+
+    function detectNutrientsFromText(text) {
+      const lower = String(text || '').toLowerCase();
+      const matched = [];
+      NUTRIENTS.forEach(n => {
+        if (n.keywords.some(k => lower.includes(k.toLowerCase()))) {
+          matched.push(n.id);
         }
+      });
+      return matched;
+    }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
-            } catch (e) {}
-            const t = todayStr();
-            return {
-                gasUrl: '',
-                mealsByDate: {
-                    [t]: [
-                        {
-                            id: 'init-1',
-                            mealType: 'breakfast',
-                            memo: 'あおさの味噌汁、納豆、ゆで卵',
-                            protein: 20,
-                            nutrients: ['ビタミンA', 'ビタミンB群', '葉酸', 'ビタミンD', 'ビタミンK', 'カルシウム', '鉄分', 'マグネシウム', '亜鉛', 'カリウム', 'セレン', '食物繊維', '発酵・腸活', 'イソフラボン', 'コリン']
-                        }
-                    ]
-                },
-                coachHistory: [
-                    { role: 'assistant', text: 'こんにちは。今日の食事から、50代以降の美ボディづくりに必要な栄養バランスを一緒に整えましょう。' }
-                ]
-            };
-        }
+    function onMealNameInput() {
+      const nameInput = document.getElementById('mealNameInput');
+      const hint = document.getElementById('autoDetectHint');
+      const text = nameInput ? nameInput.value : '';
+      const detected = detectNutrientsFromText(text);
+      modalSelectedNutrients = new Set(detected);
+      renderMealNutrientCheckboxes();
+      if (hint) {
+        hint.textContent = detected.length > 0 ? `${detected.length}件を自動選択` : '自動判定待機中';
+      }
+    }
 
-        let state = loadState();
-        let selectedDate = todayStr();
-        let selectedNutrients = [];
-        let editingMealId = null;
+    function renderMealNutrientCheckboxes() {
+      const wrap = document.getElementById('mealNutrientCheckboxes');
+      if (!wrap) return;
+      wrap.innerHTML = NUTRIENTS.map(n => {
+        const checked = modalSelectedNutrients.has(n.id);
+        return `
+          <button type="button" onclick="toggleModalNutrient('${n.id}')" class="text-xs px-2.5 py-1 rounded-full border transition ${
+            checked
+              ? 'bg-sage-600 text-white border-sage-600'
+              : 'bg-white text-warmgray-700 border-warmgray-200 hover:bg-warmgray-50'
+          }">
+            ${n.priority ? '★ ' : ''}${escapeHtml(n.label)}
+          </button>
+        `;
+      }).join('');
+    }
 
-        function saveState() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                localStorage.setItem(`${STORAGE_KEY}_backup`, JSON.stringify(state));
-            } catch (e) {}
-            pushToGas();
-        }
+    function toggleModalNutrient(id) {
+      if (modalSelectedNutrients.has(id)) modalSelectedNutrients.delete(id);
+      else modalSelectedNutrients.add(id);
+      renderMealNutrientCheckboxes();
+    }
 
-        async function pushToGas() {
-            if (!state.gasUrl) return;
-            try {
-                await fetch(state.gasUrl, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        key: STORAGE_KEY,
-                        value: {
-                            mealsByDate: state.mealsByDate,
-                            coachHistory: state.coachHistory
-                        }
-                    })
-                });
-            } catch (e) {}
-        }
+    function saveMeal() {
+      const nameInput = document.getElementById('mealNameInput');
+      const proteinInput = document.getElementById('mealProteinInput');
+      const name = (nameInput ? nameInput.value : '').trim();
+      if (!name) {
+        showToast('メニュー名を入力してください');
+        return;
+      }
+      const protein = Math.max(0, Number(proteinInput ? proteinInput.value : 0) || 0);
+      const d = state.selectedDate;
+      if (!state.mealsByDate[d]) state.mealsByDate[d] = [];
+      state.mealsByDate[d].push({
+        id: Date.now(),
+        slot: currentMealSlot,
+        name,
+        protein,
+        nutrients: Array.from(modalSelectedNutrients)
+      });
+      saveState();
+      closeModal('mealModal');
+      renderAll();
+      showToast(`${currentMealSlot}の食事を記録しました`);
+      pushToGas();
+    }
 
-        async function pullFromGas(notify) {
-            if (!state.gasUrl) {
-                if (notify) showToast('先にGASのURLを保存してください');
-                return;
-            }
-            try {
-                const res = await fetch(state.gasUrl, { method: 'GET' });
-                const data = await res.json();
-                const remote = data && data.data && data.data[STORAGE_KEY];
-                if (remote && remote.mealsByDate) {
-                    state.mealsByDate = remote.mealsByDate;
-                    if (remote.coachHistory) state.coachHistory = remote.coachHistory;
-                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-                    localStorage.setItem(`${STORAGE_KEY}_backup`, JSON.stringify(state));
-                    renderAll();
-                    if (notify) showToast('GASから最新データを読み込みました');
-                } else if (notify) {
-                    showToast('同期データが見つかりませんでした');
-                }
-            } catch (e) {
-                if (notify) showToast('読み込みに失敗しました（GASの公開設定を確認してください）');
-            }
-        }
+    function deleteMeal(id) {
+      const d = state.selectedDate;
+      state.mealsByDate[d] = (state.mealsByDate[d] || []).filter(m => m.id !== id);
+      saveState();
+      renderAll();
+    }
 
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            if (!el) return;
-            el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
-        }
+    // ==================== 運動・ヨガモーダル ====================
+    function initDurationOptions() {
+      const sel = document.getElementById('activityDurationSelect');
+      if (!sel) return;
+      const values = [5, 10, 15, 20, 30, 45, 60, 75, 90, 105, 120];
+      sel.innerHTML = values.map(v => `<option value="${v}">${v}分</option>`).join('');
+    }
 
-        function switchTab(tab) {
-            const tabs = ['dashboard', 'meals', 'weekly', 'coach'];
-            tabs.forEach(t => {
-                const sec = document.getElementById(`view-${t}`);
-                const btn = document.getElementById(`tab-${t}`);
-                if (sec) sec.classList.toggle('hidden', t !== tab);
-                if (btn) {
-                    const active = t === tab;
-                    btn.className = active
-                        ? 'tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-sage-600 text-sage-700 whitespace-nowrap'
-                        : 'tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-warmgray-500 hover:text-warmgray-800 whitespace-nowrap';
-                }
-            });
-            if (tab === 'weekly') renderWeekly();
-            if (tab === 'coach') renderCoach();
-        }
+    function openActivityModal(name, duration, timeOfDay) {
+      initDurationOptions();
+      document.getElementById('activityNameInput').value = name || 'ヨガ';
+      document.getElementById('activityDurationSelect').value = String(duration || 15);
+      document.getElementById('activityTimeOfDaySelect').value = timeOfDay || '朝';
+      openModal('activityModal');
+    }
 
-        function estimateProtein(memo) {
-            const text = (memo || '').toLowerCase();
-            let g = 0;
-            if (/鶏|ささみ|胸肉|もも肉/.test(text)) g += 20;
-            if (/豚|牛|ラム|挽肉|ひき肉/.test(text)) g += 18;
-            if (/鮭|さば|鯖|いわし|まぐろ|魚|刺身|しらす/.test(text)) g += 18;
-            if (/卵|たまご|ゆで卵|目玉焼き|オムレツ/.test(text)) g += 6;
-            if (/納豆/.test(text)) g += 7;
-            if (/豆腐|厚揚げ|高野豆腐/.test(text)) g += 10;
-            if (/豆乳|ヨーグルト|牛乳|チーズ/.test(text)) g += 6;
-            if (/味噌汁|みそ汁/.test(text)) g += 3;
-            return g || 5;
-        }
+    function saveActivity() {
+      const name = (document.getElementById('activityNameInput').value || '').trim();
+      if (!name) return;
+      const duration = Number(document.getElementById('activityDurationSelect').value) || 15;
+      const timeOfDay = document.getElementById('activityTimeOfDaySelect').value || '朝';
+      const d = state.selectedDate;
+      if (!state.activitiesByDate[d]) state.activitiesByDate[d] = [];
+      state.activitiesByDate[d].push({ id: Date.now(), name, duration, timeOfDay });
+      saveState();
+      closeModal('activityModal');
+      renderAll();
+      showToast(`${name}（${duration}分・${timeOfDay}）を記録しました`);
+      pushToGas();
+    }
 
-        function detectNutrientsFromMemo(memo) {
-            const text = (memo || '').toLowerCase();
-            const found = new Set();
+    function deleteActivity(id) {
+      const d = state.selectedDate;
+      state.activitiesByDate[d] = (state.activitiesByDate[d] || []).filter(a => a.id !== id);
+      saveState();
+      renderAll();
+    }
 
-            if (/にんじん|人参|かぼちゃ|カボチャ|ほうれん草|小松菜|あおさ|卵|たまご|レバー|鮭/.test(text)) found.add('ビタミンA');
-            if (/豚|卵|たまご|納豆|玄米|きのこ|しいたけ|しめじ|まいたけ|バナナ|鮭|さば|鯖/.test(text)) found.add('ビタミンB群');
-            if (/あおさ|ほうれん草|ブロッコリー|枝豆|納豆|アボカド|いちご/.test(text)) found.add('葉酸');
-            if (/みかん|オレンジ|レモン|キウイ|いちご|ブロッコリー|パプリカ|じゃがいも|さつまいも/.test(text)) found.add('ビタミンC');
-            if (/鮭|さば|鯖|いわし|しらす|きのこ|しいたけ|まいたけ|卵|たまご/.test(text)) found.add('ビタミンD');
-            if (/ナッツ|アーモンド|アボカド|ごま|かぼちゃ|カボチャ|オリーブオイル|植物油/.test(text)) found.add('ビタミンE');
-            if (/納豆|あおさ|わかめ|小松菜|ほうれん草|ブロッコリー/.test(text)) found.add('ビタミンK');
-            if (/豆腐|納豆|牛乳|ヨーグルト|チーズ|しらす|小魚|小松菜|あおさ/.test(text)) found.add('カルシウム');
-            if (/レバー|赤身|あさり|しじみ|ひじき|納豆|小松菜|ほうれん草|あおさ/.test(text)) found.add('鉄分');
-            if (/豆腐|納豆|あおさ|わかめ|昆布|海藻|ごま|ナッツ|玄米/.test(text)) found.add('マグネシウム');
-            if (/牡蠣|牛肉|豚肉|卵|たまご|納豆|豆腐|チーズ|さば|鯖/.test(text)) found.add('亜鉛');
-            if (/バナナ|みかん|アボカド|じゃがいも|さつまいも|ほうれん草|あおさ|大根|トマト/.test(text)) found.add('カリウム');
-            if (/魚|鮭|さば|鯖|えび|かに|卵|たまご|ナッツ|あおさ/.test(text)) found.add('セレン');
-            if (/ごぼう|れんこん|きのこ|海藻|わかめ|あおさ|玄米|もち麦|豆|納豆|バナナ|りんご/.test(text)) found.add('食物繊維');
-            if (/さば|鯖|鮭|いわし|あじ|さんま|えごま|亜麻仁|くるみ/.test(text)) found.add('オメガ3');
-            if (/味噌|みそ|納豆|ヨーグルト|ぬか漬け|キムチ|チーズ|甘酒/.test(text)) found.add('発酵・腸活');
-            if (/豆腐|納豆|豆乳|油揚げ|厚揚げ|きな粉|味噌|みそ/.test(text)) found.add('イソフラボン');
-            if (/卵|たまご|豆腐|納豆|豆乳|鶏|魚|レバー/.test(text)) found.add('コリン');
+    // ==================== 体重・体調 ====================
+    function saveBodyRecord(e) {
+      e.preventDefault();
+      const weight = document.getElementById('bodyWeightInput').value;
+      const fat = document.getElementById('bodyFatInput').value;
+      const timing = document.getElementById('bodyTimingSelect').value;
+      const condition = document.getElementById('bodyConditionInput').value.trim();
+      if (!weight && !fat && !condition) {
+        showToast('体重または体調メモを入力してください');
+        return;
+      }
+      state.bodyByDate[state.selectedDate] = {
+        weight: weight ? Number(weight) : null,
+        fat: fat ? Number(fat) : null,
+        timing,
+        condition
+      };
+      saveState();
+      renderAll();
+      showToast('体重・体調を保存しました');
+      pushToGas();
+    }
 
-            return Array.from(found);
-        }
+    // ==================== AIととのえ相談 ====================
+    function handleCoachSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('coachInput');
+      const text = (input ? input.value : '').trim();
+      if (!text) return;
+      input.value = '';
+      sendQuickCoach(text);
+    }
 
-        function renderNutrientTagButtons() {
-            const box = document.getElementById('nutrientTagButtons');
-            if (!box) return;
-            box.innerHTML = NUTRIENTS.map(n => {
-                const active = selectedNutrients.includes(n.key);
-                const cls = active
-                    ? 'bg-sage-600 text-white border-sage-600'
-                    : 'bg-warmgray-50 text-warmgray-700 border-warmgray-200 hover:bg-warmgray-100';
-                return `<button type="button" onclick="toggleNutrient('${n.key}')" class="text-xs px-2.5 py-1 rounded-full border transition ${cls}">${n.icon} ${n.key}</button>`;
-            }).join('');
-        }
+    function sendQuickCoach(text) {
+      state.coachMessages.push({ role: 'user', text });
+      const reply = buildCoachReply(text);
+      state.coachMessages.push({ role: 'assistant', text: reply });
+      saveState();
+      renderCoach();
+    }
 
-        function toggleNutrient(key) {
-            if (selectedNutrients.includes(key)) {
-                selectedNutrients = selectedNutrients.filter(k => k !== key);
-            } else {
-                selectedNutrients.push(key);
-            }
-            renderNutrientTagButtons();
-        }
+    function buildCoachReply(userText) {
+      const meals = state.mealsByDate[state.selectedDate] || [];
+      const proteinSum = meals.reduce((s, m) => s + (Number(m.protein) || 0), 0);
+      const remaining = Math.max(0, 60 - proteinSum);
+      const mealNames = meals.map(m => m.name).join('、');
 
-        function autoDetectNutrients(onlyIfEmpty) {
-            const memo = document.getElementById('mealMemoInput').value;
-            const detected = detectNutrientsFromMemo(memo);
-            if (!onlyIfEmpty || selectedNutrients.length === 0) {
-                selectedNutrients = detected;
-                renderNutrientTagButtons();
-            }
-            const proteinInput = document.getElementById('mealProteinInput');
-            if (!onlyIfEmpty || !proteinInput.value) {
-                proteinInput.value = estimateProtein(memo);
-            }
-        }
+      if (userText.includes('息抜き') || userText.includes('疲れ') || userText.includes('眠い') || userText.includes('だるい') || userText.includes('うれしい') || userText.includes('よかった')) {
+        return '今日も自分のペースで過ごせていて素敵ですね。温かい飲み物をひと口飲んで、心地よいリズムでととのえていきましょう。';
+      }
+      if (userText.includes('むくみ')) {
+        return 'むくみ対策の夜ごはんには、カリウムや発酵食品を含む温かい汁物（豆腐とわかめのお味噌汁など）と、寝る前のやさしいストレッチがおすすめです。';
+      }
+      if (meals.length > 0) {
+        return `今日は「${mealNames}」を記録されていて、たんぱく質は現在${proteinSum}gです（目安まであと${remaining}g）。夜は鮭や豆腐、お野菜を少し足すとバランスが整いやすいですよ。`;
+      }
+      return '夜ごはんの相談ですね。お魚・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、51歳からの身体にもやさしい一皿になります。';
+    }
 
-        function openMealModal(mealType, mealId = null) {
-            editingMealId = mealId;
-            const list = state.mealsByDate[selectedDate] || [];
-            const target = mealId ? list.find(m => m.id === mealId) : null;
+    function renderCoach() {
+      const wrap = document.getElementById('coachMessages');
+      if (!wrap) return;
+      wrap.innerHTML = state.coachMessages.map(m => {
+        const isUser = m.role === 'user';
+        return `
+          <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+              isUser ? 'bg-sage-600 text-white' : 'bg-white text-warmgray-800 border border-warmgray-200'
+            }">${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+      wrap.scrollTop = wrap.scrollHeight;
+    }
 
-            document.getElementById('mealModalTitle').textContent = target ? '食事を編集する' : '食事を記録する';
-            document.getElementById('mealTypeInput').value = target ? target.mealType : (mealType || 'breakfast');
-            document.getElementById('mealMemoInput').value = target ? target.memo : '';
-            document.getElementById('mealProteinInput').value = target ? (target.protein || '') : '';
-            selectedNutrients = target ? [...(target.nutrients || [])] : [];
+    // ==================== モーダル＆同期 ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('open');
+    }
 
-            renderNutrientTagButtons();
-            document.getElementById('mealModal').classList.remove('hidden');
-        }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    }
 
-        function closeMealModal() {
-            document.getElementById('mealModal').classList.add('hidden');
-            editingMealId = null;
-        }
+    function openSyncModal() {
+      const input = document.getElementById('gasUrlInput');
+      if (input) input.value = state.gasUrl || '';
+      openModal('syncModal');
+    }
 
-        function saveMeal() {
-            const mealType = document.getElementById('mealTypeInput').value;
-            const memo = document.getElementById('mealMemoInput').value.trim();
-            if (!memo) {
-                showToast('食べたもの・食材を入力してください');
-                return;
-            }
-            const rawProtein = parseInt(document.getElementById('mealProteinInput').value, 10);
-            const protein = Number.isFinite(rawProtein) && rawProtein > 0 ? rawProtein : estimateProtein(memo);
+    function updateSyncStatus(status) {
+      const dot = document.getElementById('syncDot');
+      if (!dot) return;
+      if (status === 'ok') dot.className = 'w-2 h-2 rounded-full bg-sage-500';
+      else if (status === 'error') dot.className = 'w-2 h-2 rounded-full bg-red-400';
+      else dot.className = 'w-2 h-2 rounded-full bg-warmgray-400';
+    }
 
-            if (!state.mealsByDate[selectedDate]) state.mealsByDate[selectedDate] = [];
-            const list = state.mealsByDate[selectedDate];
-
-            if (editingMealId) {
-                const idx = list.findIndex(m => m.id === editingMealId);
-                if (idx >= 0) {
-                    list[idx] = { ...list[idx], mealType, memo, protein, nutrients: [...selectedNutrients] };
-                }
-            } else {
-                list.push({
-                    id: 'meal-' + Date.now(),
-                    mealType,
-                    memo,
-                    protein,
-                    nutrients: [...selectedNutrients]
-                });
-            }
-
-            saveState();
-            closeMealModal();
-            renderAll();
-            showToast('食事ログを保存しました');
-        }
-
-        function deleteMeal(mealId) {
-            const list = state.mealsByDate[selectedDate] || [];
-            state.mealsByDate[selectedDate] = list.filter(m => m.id !== mealId);
-            saveState();
-            renderAll();
-            showToast('削除しました');
-        }
-
-        function openSyncModal() {
-            document.getElementById('gasUrlInput').value = state.gasUrl || '';
-            document.getElementById('syncModal').classList.remove('hidden');
-        }
-
-        function closeSyncModal() {
-            document.getElementById('syncModal').classList.add('hidden');
-        }
-
-        function saveGasUrl() {
-            state.gasUrl = (document.getElementById('gasUrlInput').value || '').trim();
-            saveState();
-            closeSyncModal();
-            showToast('同期設定を保存しました');
-            if (state.gasUrl) pullFromGas(false);
-        }
-
-        function renderSeasonMemo() {
-            const m = new Date().getMonth() + 1;
-            let badge = '冬（12〜2月）';
-            let text = '大根・白菜・ねぎ・ゆず・ぶり・たらなど、体を温める根菜や旬の魚介が活躍する季節。汁物に具材をたっぷり入れると満足感もアップします。';
-            if (m >= 3 && m <= 5) {
-                badge = '春（3〜5月）';
-                text = '菜の花・新玉ねぎ・たけのこ・あさりなど、冬の溜め込みを流す食材が旬。苦味や香りを活かした和え物がおすすめです。';
-            } else if (m >= 6 && m <= 8) {
-                badge = '夏（6〜8月）';
-                text = 'トマト・きゅうり・枝豆・オクラ・うなぎなど、水分とミネラルを補う食材が中心。冷たいものばかりにならないよう温かい汁物も少し添えて。';
-            } else if (m >= 9 && m <= 11) {
-                badge = '秋（9〜11月）';
-                text = 'きのこ類・さつまいも・秋鮭・さんま・栗など、食物繊維と良質な脂が豊富な季節。炊き込みやホイル焼きが手軽です。';
-            }
-            const b = document.getElementById('seasonBadge');
-            const t = document.getElementById('seasonMemoText');
-            if (b) b.textContent = badge;
-            if (t) t.textContent = text;
-        }
-
-        function renderAll() {
-            const meals = state.mealsByDate[selectedDate] || [];
-            const totalProtein = meals.reduce((sum, m) => sum + (Number(m.protein) || 0), 0);
-            const achievedSet = new Set();
-            meals.forEach(m => (m.nutrients || []).forEach(n => achievedSet.add(n)));
-
-            const pEl = document.getElementById('dashProtein');
-            const pBar = document.getElementById('dashProteinBar');
-            if (pEl) pEl.textContent = totalProtein;
-            if (pBar) pBar.style.width = `${Math.min(100, Math.round((totalProtein / 60) * 100))}%`;
-
-            const badge = document.getElementById('dashNutCountBadge');
-            const summary = document.getElementById('dashNutSummary');
-            if (badge) badge.textContent = `${achievedSet.size} / ${NUTRIENTS.length}`;
-            if (summary) {
-                summary.textContent = achievedSet.size > 0
-                    ? `達成中：${Array.from(achievedSet).slice(0, 6).join('、')}${achievedSet.size > 6 ? ' ほか' : ''}`
-                    : '食材を入力すると自動で栄養素が反映されます。';
-            }
-
-            const barsEl = document.getElementById('dashNutrientBars');
-            if (barsEl) {
-                barsEl.innerHTML = NUTRIENTS.map(n => {
-                    const ok = achievedSet.has(n.key);
-                    return `<div class="rounded-xl p-2.5 border text-xs ${ok ? 'bg-sage-50 border-sage-200 text-sage-700 font-semibold' : 'bg-warmgray-50 border-warmgray-100 text-warmgray-400'}">${n.icon} ${n.key}</div>`;
-                }).join('');
-            }
-
-            const missing = NUTRIENTS.filter(n => !achievedSet.has(n.key)).slice(0, 3);
-            const adviceEl = document.getElementById('dashAdviceList');
-            if (adviceEl) {
-                if (missing.length === 0) {
-                    adviceEl.innerHTML = '<li>今日の栄養タグはしっかり揃っています！水分補給と睡眠も意識してみてください。</li>';
-                } else {
-                    adviceEl.innerHTML = missing.map(n => `<li>・<strong>${n.key}</strong>：${n.tip}をひと品足すのがおすすめです。</li>`).join('');
-                }
-            }
-
-            ['breakfast', 'lunch', 'dinner', 'snack'].forEach(type => {
-                const container = document.getElementById(`mealList-${type}`);
-                if (!container) return;
-                const items = meals.filter(m => m.mealType === type);
-                if (items.length === 0) {
-                    container.innerHTML = '<p class="text-xs text-warmgray-400 py-3">まだ記録がありません</p>';
-                    return;
-                }
-                container.innerHTML = items.map(item => `
-                    <div class="rounded-xl border border-warmgray-200 bg-linen/60 p-3 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <p class="text-xs sm:text-sm text-warmgray-800 font-medium leading-snug">${escapeHtml(item.memo)}</p>
-                            <span class="text-[11px] px-2 py-0.5 rounded-full bg-sage-100 text-sage-700 font-semibold shrink-0">${item.protein || 0}g</span>
-                        </div>
-                        <div class="flex flex-wrap gap-1">
-                            ${(item.nutrients || []).slice(0, 5).map(n => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-warmgray-200 text-warmgray-600">${n}</span>`).join('')}
-                        </div>
-                        <div class="flex justify-end gap-2 pt-1">
-                            <button onclick="openMealModal('${item.mealType}', '${item.id}')" class="text-[11px] text-sage-700 hover:underline">編集</button>
-                            <button onclick="deleteMeal('${item.id}')" class="text-[11px] text-warmgray-400 hover:text-terracotta-600">削除</button>
-                        </div>
-                    </div>
-                `).join('');
-            });
-
-            renderSeasonMemo();
-        }
-
-        function renderWeekly() {
-            const box = document.getElementById('weeklyBars');
-            const tips = document.getElementById('weeklyShoppingTips');
-            if (!box) return;
-            const days = [];
-            const base = new Date(selectedDate + 'T00:00:00');
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date(base);
-                d.setDate(base.getDate() - i);
-                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                const list = state.mealsByDate[key] || [];
-                const p = list.reduce((s, m) => s + (Number(m.protein) || 0), 0);
-                days.push({ key, p });
-            }
-            box.innerHTML = days.map(d => `
-                <div class="flex items-center gap-3 text-xs">
-                    <span class="w-24 text-warmgray-600 shrink-0">${d.key.slice(5)}</span>
-                    <div class="flex-1 h-3 bg-warmgray-100 rounded-full overflow-hidden">
-                        <div class="h-full bg-sage-500 rounded-full" style="width:${Math.min(100, Math.round((d.p / 60) * 100))}%"></div>
-                    </div>
-                    <span class="w-12 text-right font-semibold text-warmgray-700">${d.p}g</span>
-                </div>
-            `).join('');
-
-            if (tips) {
-                const avg = Math.round(days.reduce((s, d) => s + d.p, 0) / 7);
-                tips.innerHTML = `<p class="font-semibold text-warmgray-800">直近7日間の平均タンパク質：約 ${avg}g / 日</p><p class="text-xs text-warmgray-600">買い出しでは「卵・納豆・豆腐・冷凍魚・きのこ」のどれか2つを常備しておくと、1週間バランスが崩れにくくなります。</p>`;
-            }
-        }
-
-        function renderCoach() {
-            const box = document.getElementById('coachMessages');
-            if (!box) return;
-            box.innerHTML = (state.coachHistory || []).map(m => `
-                <div class="rounded-2xl p-3.5 text-sm leading-relaxed ${m.role === 'user' ? 'bg-sage-600 text-white ml-8' : 'bg-linen text-warmgray-800 mr-8 border border-warmgray-200'}">${escapeHtml(m.text)}</div>
-            `).join('');
-        }
-
-        function generateCoachReply() {
-            const meals = state.mealsByDate[selectedDate] || [];
-            const totalProtein = meals.reduce((s, m) => s + (Number(m.protein) || 0), 0);
-            const achieved = new Set();
-            meals.forEach(m => (m.nutrients || []).forEach(n => achieved.add(n)));
-            const missing = NUTRIENTS.filter(n => !achieved.has(n.key)).slice(0, 3);
-
-            const reply = meals.length === 0
-                ? `${selectedDate} の食事記録がまだありません。まずは朝食や夕食の食材を1つ書いてみてくださいね。`
-                : `${selectedDate} のタンパク質目安は ${totalProtein}g、栄養タグは ${achieved.size}/${NUTRIENTS.length} 達成です。${missing.length ? `あと少し足すなら「${missing.map(m => m.key).join('・')}」を意識すると整いやすいです。` : 'とてもバランス良く整っています！'}`;
-
-            state.coachHistory = [...(state.coachHistory || []), { role: 'assistant', text: reply }];
-            saveState();
-            renderCoach();
-        }
-
-        function escapeHtml(str) {
-            return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const dateInput = document.getElementById('selectedDateInput');
-            if (dateInput) {
-                dateInput.value = selectedDate;
-                dateInput.addEventListener('change', (e) => {
-                    if (e.target.value) {
-                        selectedDate = e.target.value;
-                        renderAll();
-                    }
-                });
-            }
-            renderAll();
-            if (state.gasUrl) pullFromGas(false);
+    async function pushToGas() {
+      if (!state.gasUrl) return;
+      try {
+        await fetch(state.gasUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
         });
-    </script>
+        updateSyncStatus('ok');
+      } catch (e) {
+        updateSyncStatus('error');
+      }
+    }
+
+    function saveGasUrlAndSync() {
+      const input = document.getElementById('gasUrlInput');
+      state.gasUrl = (input ? input.value : '').trim();
+      saveState();
+      pushToGas();
+      closeModal('syncModal');
+      showToast('同期設定を保存しました');
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `totonoe_note_${state.selectedDate}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = { ...createDefaultState(), ...parsed };
+          saveState();
+          renderAll();
+          closeModal('syncModal');
+          showToast('データを復元しました');
+        } catch (err) {
+          showToast('JSONの読み込みに失敗しました');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ==================== 描画 ====================
+    function renderAll() {
+      const d = state.selectedDate;
+      const dateInput = document.getElementById('selectedDateInput');
+      if (dateInput) dateInput.value = d;
+
+      const label = document.getElementById('todayDateLabel');
+      if (label) label.textContent = d;
+
+      const meals = state.mealsByDate[d] || [];
+      const activities = state.activitiesByDate[d] || [];
+      const body = state.bodyByDate[d] || {};
+      const prevBody = state.bodyByDate[shiftDateStr(d, -1)] || {};
+      const habits = getHabits(d);
+
+      // 食事・たんぱく質
+      const proteinSum = meals.reduce((s, m) => s + (Number(m.protein) || 0), 0);
+      const proteinPct = Math.min(100, Math.round((proteinSum / 60) * 100));
+      const pVal = document.getElementById('todayProteinVal');
+      const pBar = document.getElementById('todayProteinBar');
+      const pSum = document.getElementById('todayMealSummary');
+      if (pVal) pVal.textContent = `${proteinSum}g`;
+      if (pBar) pBar.style.width = `${proteinPct}%`;
+      if (pSum) {
+        pSum.textContent = meals.length > 0
+          ? meals.map(m => `${m.slot}：${m.name}`).join(' / ')
+          : 'まだ食事の記録がありません。';
+      }
+
+      // 体重・体調
+      const wVal = document.getElementById('todayWeightVal');
+      const wDiff = document.getElementById('todayWeightDiff');
+      const wTiming = document.getElementById('todayTimingBadge');
+      const wCond = document.getElementById('todayConditionText');
+      if (wVal) wVal.textContent = body.weight != null ? `${Number(body.weight).toFixed(1)} kg` : '--.- kg';
+      if (wTiming) wTiming.textContent = body.timing || '未測定';
+      if (wCond) wCond.textContent = `体調メモ：${body.condition || 'まだ記録がありません'}`;
+      if (wDiff) {
+        if (body.weight != null && prevBody.weight != null) {
+          const diff = Number(body.weight) - Number(prevBody.weight);
+          wDiff.textContent = `前日比 ${diff >= 0 ? '+' : ''}${diff.toFixed(1)} kg`;
+        } else {
+          wDiff.textContent = '前日比 --';
+        }
+      }
+
+      // 運動・ヨガ
+      const totalMins = activities.reduce((s, a) => s + (Number(a.duration) || 0), 0);
+      const hasMorningYoga = activities.some(a => a.timeOfDay === '朝' || a.name.includes('ヨガ'));
+      const aMins = document.getElementById('todayActivityMins');
+      const aCnt = document.getElementById('todayActivityCount');
+      const aBadge = document.getElementById('todayYogaBadge');
+      if (aMins) aMins.textContent = `${totalMins}分`;
+      if (aCnt) aCnt.textContent = `${activities.length}件`;
+      if (aBadge) {
+        aBadge.textContent = hasMorningYoga ? 'ヨガ達成' : '朝ヨガ待ち';
+        aBadge.className = hasMorningYoga
+          ? 'text-xs text-white bg-sage-600 px-2 py-0.5 rounded-full'
+          : 'text-xs text-sage-700 bg-sage-50 px-2 py-0.5 rounded-full';
+      }
+
+      // 直近7日ドット
+      const dotsWrap = document.getElementById('todayWeekDots');
+      if (dotsWrap) {
+        let html = '';
+        for (let i = -6; i <= 0; i++) {
+          const day = shiftDateStr(d, i);
+          const dayActs = state.activitiesByDate[day] || [];
+          const active = dayActs.length > 0;
+          html += `
+            <button type="button" onclick="state.selectedDate='${day}';saveState();renderAll();" class="flex flex-col items-center gap-0.5 py-1 rounded-lg ${day === d ? 'bg-sage-100' : 'hover:bg-warmgray-50'}">
+              <span class="text-[10px] text-warmgray-500">${day.slice(8)}</span>
+              <span class="w-2.5 h-2.5 rounded-full ${active ? 'bg-sage-600' : 'bg-warmgray-200'}"></span>
+            </button>
+          `;
+        }
+        dotsWrap.innerHTML = html;
+      }
+
+      // ルーティン流れ（6ステップ）
+      const hasBreakfast = meals.some(m => m.slot === '朝');
+      const steps = [
+        { label: '朝ヨガ', done: hasMorningYoga },
+        { label: '朝食', done: hasBreakfast },
+        { label: 'サプリ', done: habits.supplement },
+        { label: '瞑想', done: habits.meditation },
+        { label: '入浴', done: habits.bath },
+        { label: 'ストレッチ', done: habits.stretch }
+      ];
+      const doneCount = steps.filter(s => s.done).length;
+      const scoreBadge = document.getElementById('routineScoreBadge');
+      if (scoreBadge) scoreBadge.textContent = `達成 ${doneCount} / 6`;
+
+      const flowGrid = document.getElementById('routineFlowGrid');
+      if (flowGrid) {
+        flowGrid.innerHTML = steps.map((s, idx) => `
+          <div class="p-3 rounded-xl border ${s.done ? 'bg-sage-50 border-sage-200' : 'bg-warmgray-50 border-warmgray-200'}">
+            <div class="text-[11px] text-warmgray-500">STEP ${idx + 1}</div>
+            <div class="text-sm font-bold text-warmgray-800 mt-0.5">${s.label}</div>
+            <div class="text-[11px] mt-1 ${s.done ? 'text-sage-700 font-medium' : 'text-warmgray-400'}">${s.done ? '✓ 完了' : 'これから'}</div>
+          </div>
+        `).join('');
+      }
+
+      // 習慣トグル
+      updateHabitBtn('habitSupplementBtn', habits.supplement);
+      updateHabitBtn('habitBathBtn', habits.bath);
+      updateHabitBtn('habitStretchBtn', habits.stretch);
+      updateHabitBtn('habitMeditationBtn', habits.meditation);
+
+      const memoInput = document.getElementById('todayMemoInput');
+      if (memoInput) memoInput.value = state.memosByDate[d] || '';
+
+      // 今日の栄養タグ
+      const collectedNutrients = new Set();
+      meals.forEach(m => (m.nutrients || []).forEach(id => collectedNutrients.add(id)));
+      const tagWrap = document.getElementById('todayNutrientTags');
+      if (tagWrap) {
+        tagWrap.innerHTML = NUTRIENTS.map(n => {
+          const hit = collectedNutrients.has(n.id);
+          return `
+            <span class="text-xs px-2.5 py-1 rounded-full border ${
+              hit
+                ? 'bg-sage-600 text-white border-sage-600'
+                : n.priority
+                  ? 'bg-sage-50 text-sage-700 border-sage-200'
+                  : 'bg-warmgray-50 text-warmgray-500 border-warmgray-200'
+            }">${n.priority ? '★ ' : ''}${escapeHtml(n.label)}</span>
+          `;
+        }).join('');
+      }
+
+      // 食事一覧
+      const mealList = document.getElementById('mealList');
+      if (mealList) {
+        mealList.innerHTML = meals.length === 0
+          ? '<p class="text-xs text-warmgray-500">この日の食事記録はまだありません。</p>'
+          : meals.map(m => `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-warmgray-200 bg-warmgray-50">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700">${escapeHtml(m.slot)}</span>
+                  <span class="text-sm font-bold text-warmgray-800">${escapeHtml(m.name)}</span>
+                  <span class="text-xs text-warmgray-500">たんぱく質 ${m.protein}g</span>
+                </div>
+                <div class="flex flex-wrap gap-1 mt-1.5">
+                  ${(m.nutrients || []).map(id => {
+                    const n = NUTRIENTS.find(x => x.id === id);
+                    return n ? `<span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-warmgray-200 text-warmgray-700">${escapeHtml(n.label)}</span>` : '';
+                  }).join('')}
+                </div>
+              </div>
+              <button type="button" onclick="deleteMeal(${m.id})" class="text-xs text-warmgray-400 hover:text-red-500">削除</button>
+            </div>
+          `).join('');
+      }
+
+      // 運動一覧
+      const activityList = document.getElementById('activityList');
+      if (activityList) {
+        activityList.innerHTML = activities.length === 0
+          ? '<p class="text-xs text-warmgray-500">この日の運動・ヨガ記録はまだありません。</p>'
+          : activities.map(a => `
+            <div class="flex items-center justify-between p-3 rounded-xl border border-warmgray-200 bg-warmgray-50">
+              <div class="text-sm">
+                <span class="font-bold text-warmgray-800">${escapeHtml(a.name)}</span>
+                <span class="text-xs text-warmgray-500 ml-2">${a.duration}分・${escapeHtml(a.timeOfDay)}</span>
+              </div>
+              <button type="button" onclick="deleteActivity(${a.id})" class="text-xs text-warmgray-400 hover:text-red-500">削除</button>
+            </div>
+          `).join('');
+      }
+
+      // 1週間バランス
+      renderWeekMatrix();
+
+      // 体重・体調タブ
+      const bWeight = document.getElementById('bodyCurrentWeight');
+      const bDiff = document.getElementById('bodyDiffText');
+      const bFat = document.getElementById('bodyFatVal');
+      const bTiming = document.getElementById('bodyTimingVal');
+      const bCond = document.getElementById('bodyConditionPreview');
+      if (bWeight) bWeight.textContent = body.weight != null ? `${Number(body.weight).toFixed(1)} kg` : '--.- kg';
+      if (bDiff) bDiff.textContent = wDiff ? wDiff.textContent : '前日比 --';
+      if (bFat) bFat.textContent = body.fat != null ? `${Number(body.fat).toFixed(1)} %` : '--.- %';
+      if (bTiming) bTiming.textContent = body.timing || '未設定';
+      if (bCond) bCond.textContent = body.condition || 'まだ記録がありません';
+
+      const wInput = document.getElementById('bodyWeightInput');
+      const fInput = document.getElementById('bodyFatInput');
+      const tSelect = document.getElementById('bodyTimingSelect');
+      const cInput = document.getElementById('bodyConditionInput');
+      if (wInput) wInput.value = body.weight != null ? body.weight : '';
+      if (fInput) fInput.value = body.fat != null ? body.fat : '';
+      if (tSelect && body.timing) tSelect.value = body.timing;
+      if (cInput) cInput.value = body.condition || '';
+
+      renderCoach();
+    }
+
+    function updateHabitBtn(btnId, active) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.className = active
+        ? 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-sage-50 border-sage-300'
+        : 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-white border-warmgray-200 hover:bg-warmgray-50';
+      const badge = btn.querySelector('.habit-state');
+      if (badge) {
+        badge.textContent = active ? '完了' : '未';
+        badge.className = active
+          ? 'habit-state text-xs px-2 py-0.5 rounded-full bg-sage-600 text-white'
+          : 'habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600';
+      }
+    }
+
+    function renderWeekMatrix() {
+      const wrap = document.getElementById('weekMatrix');
+      const badges = document.getElementById('weekSummaryBadges');
+      if (!wrap) return;
+
+      let yogaDays = 0;
+      let flowDays = 0;
+      const cards = [];
+
+      for (let i = -6; i <= 0; i++) {
+        const day = shiftDateStr(state.selectedDate, i);
+        const dayMeals = state.mealsByDate[day] || [];
+        const dayActs = state.activitiesByDate[day] || [];
+        const dayHabits = getHabits(day);
+
+        const hasBreakfast = dayMeals.some(m => m.slot === '朝');
+        const hasYoga = dayActs.some(a => a.name.includes('ヨガ') || a.timeOfDay === '朝');
+        const hasNightCare = dayHabits.bath || dayHabits.stretch;
+        if (hasYoga) yogaDays++;
+        if (hasYoga && hasBreakfast && hasNightCare) flowDays++;
+
+        const isSelected = day === state.selectedDate;
+        cards.push(`
+          <button type="button" onclick="state.selectedDate='${day}';saveState();renderAll();" class="p-3 rounded-xl border text-left transition ${
+            isSelected ? 'bg-sage-50 border-sage-400' : 'bg-white border-warmgray-200 hover:bg-warmgray-50'
+          }">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-warmgray-800">${day.slice(5)}</span>
+              ${hasYoga && hasBreakfast && hasNightCare ? '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-sage-600 text-white">流れ◎</span>' : ''}
+            </div>
+            <div class="mt-2 space-y-1 text-[11px] text-warmgray-600">
+              <div>${hasYoga ? '●' : '○'} 朝ヨガ・運動</div>
+              <div>${hasBreakfast ? '●' : '○'} 朝食</div>
+              <div>${hasNightCare ? '●' : '○'} 夜ケア</div>
+            </div>
+          </button>
+        `);
+      }
+
+      wrap.innerHTML = cards.join('');
+      if (badges) {
+        badges.innerHTML = `
+          <span class="text-xs px-2.5 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200">ヨガ・運動 ${yogaDays}/7日</span>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-warmgray-100 text-warmgray-700">流れ◎ ${flowDays}/7日</span>
+        `;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initDurationOptions();
+      renderAll();
+    });
+  </script>
 </body>
 </html>
