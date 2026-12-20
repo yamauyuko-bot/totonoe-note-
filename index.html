@@ -175,7 +175,7 @@
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h2 class="text-sm sm:text-base font-bold text-warmgray-800">1日のととのえルーティン流れ</h2>
+            <h2 class="text-sm sm:text-base font-bold text-warmgray-800">一日のととのえルーティン</h2>
             <p class="text-xs text-warmgray-500">朝起きてからヨガ→朝食→サプリ→瞑想→入浴→ストレッチのつながり</p>
           </div>
           <span id="routineScoreBadge" class="text-xs font-medium px-3 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200">達成 0 / 6</span>
@@ -183,58 +183,20 @@
         <div id="routineFlowGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
       </div>
 
-      <!-- 習慣トグル＆今日の栄養タグ -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
-          <h2 class="text-sm font-bold text-warmgray-800 mb-3">今日のととのえ習慣チェック</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" id="habitSupplementBtn" onclick="toggleDailyHabit('supplement')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-warmgray-800">朝食後のサプリ</div>
-                <div class="text-[11px] text-warmgray-500">ビタミン・ミネラル補給</div>
-              </div>
-              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
-            </button>
+      <!-- 今日のひとことメモ -->
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <label for="todayMemoInput" class="block text-sm font-bold text-warmgray-800 mb-1.5">今日のひとことメモ</label>
+        <textarea id="todayMemoInput" rows="2" onchange="saveTodayMemo()" placeholder="朝の空気、体の軽さ、うれしかったことなど…" class="w-full text-sm rounded-xl border border-warmgray-200 p-2.5 focus:outline-none focus:border-sage-500"></textarea>
+      </div>
 
-            <button type="button" id="habitBathBtn" onclick="toggleDailyHabit('bath')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-warmgray-800">夜の入浴</div>
-                <div class="text-[11px] text-warmgray-500">湯船で深部体温をリセット</div>
-              </div>
-              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
-            </button>
-
-            <button type="button" id="habitStretchBtn" onclick="toggleDailyHabit('stretch')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-warmgray-800">寝る前のストレッチ</div>
-                <div class="text-[11px] text-warmgray-500">股関節・背中をゆるめる</div>
-              </div>
-              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
-            </button>
-
-            <button type="button" id="habitMeditationBtn" onclick="toggleDailyHabit('meditation')" class="p-3 rounded-xl border text-left transition flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-warmgray-800">瞑想</div>
-                <div class="text-[11px] text-warmgray-500">呼吸をととのえて静かな時間</div>
-              </div>
-              <span class="habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600">未</span>
-            </button>
-          </div>
-
-          <div class="mt-4">
-            <label for="todayMemoInput" class="block text-xs font-medium text-warmgray-600 mb-1.5">今日のひとことメモ</label>
-            <textarea id="todayMemoInput" rows="2" onchange="saveTodayMemo()" placeholder="朝の空気、体の軽さ、うれしかったことなど…" class="w-full text-sm rounded-xl border border-warmgray-200 p-2.5 focus:outline-none focus:border-sage-500"></textarea>
-          </div>
+      <!-- 今日の栄養タグ -->
+      <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ（50代からの重要栄養素を優先）</h2>
+          <button type="button" onclick="switchTab('meals')" class="text-xs text-sage-700 hover:underline">食事ログへ</button>
         </div>
-
-        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ（51歳からの重要栄養素を優先）</h2>
-            <button type="button" onclick="switchTab('meals')" class="text-xs text-sage-700 hover:underline">食事ログへ</button>
-          </div>
-          <p class="text-xs text-warmgray-500 mb-3">★は51歳からの身体で意識したい栄養素です。食事記録のメニュー名から自動判定されます。</p>
-          <div id="todayNutrientTags" class="flex flex-wrap gap-1.5"></div>
-        </div>
+        <p class="text-xs text-warmgray-500 mb-3">★は50代からの身体で意識したい栄養素です。食事記録のメニュー名から自動判定されます。</p>
+        <div id="todayNutrientTags" class="flex flex-wrap gap-1.5"></div>
       </div>
     </section>
 
@@ -484,7 +446,7 @@
   <script>
     const STORAGE_KEY = 'totonoe_note_v1';
 
-    // 51歳からの身体で優先したい栄養素を先頭に配置
+    // 50代からの身体で優先したい栄養素を先頭に配置
     const NUTRIENTS = [
       { id: 'protein', label: 'たんぱく質', priority: true, keywords: ['鶏', '豚', '牛', '鮭', 'さけ', '鯖', 'さば', '鮪', 'まぐろ', '卵', 'たまご', '豆腐', '納豆', '枝豆', 'ギリシャヨーグルト', 'プロテイン', '魚', '肉', 'エビ', 'いか'] },
       { id: 'calcium', label: 'カルシウム', priority: true, keywords: ['牛乳', 'ヨーグルト', 'チーズ', '小松菜', 'しらす', '桜えび', 'ひじき', '豆腐', '厚揚げ'] },
@@ -625,7 +587,20 @@
       state.habitsByDate[d] = current;
       saveState();
       renderAll();
+      showToast(current[key] ? '完了にしました' : '未完了に戻しました');
       pushToGas();
+    }
+
+    function handleRoutineStepClick(key) {
+      if (key === 'yoga') {
+        openActivityModal('朝ヨガ', 15, '朝');
+        return;
+      }
+      if (key === 'breakfast') {
+        openMealModalWithSlot('朝');
+        return;
+      }
+      toggleDailyHabit(key);
     }
 
     function saveTodayMemo() {
@@ -836,7 +811,7 @@
       if (meals.length > 0) {
         return `今日は「${mealNames}」を記録されていて、たんぱく質は現在${proteinSum}gです（目安まであと${remaining}g）。夜は鮭や豆腐、お野菜を少し足すとバランスが整いやすいですよ。`;
       }
-      return '夜ごはんの相談ですね。お魚・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、51歳からの身体にもやさしい一皿になります。';
+      return '夜ごはんの相談ですね。お魚・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、50代からの身体にもやさしい一皿になります。';
     }
 
     function renderCoach() {
@@ -1012,15 +987,15 @@
         dotsWrap.innerHTML = html;
       }
 
-      // ルーティン流れ（6ステップ）
+      // ルーティン流れ（6ステップ・タップで切替/記録）
       const hasBreakfast = meals.some(m => m.slot === '朝');
       const steps = [
-        { label: '朝ヨガ', done: hasMorningYoga },
-        { label: '朝食', done: hasBreakfast },
-        { label: 'サプリ', done: habits.supplement },
-        { label: '瞑想', done: habits.meditation },
-        { label: '入浴', done: habits.bath },
-        { label: 'ストレッチ', done: habits.stretch }
+        { label: '朝ヨガ', done: hasMorningYoga, action: "openActivityModal('朝ヨガ', 15, '朝')" },
+        { label: '朝食', done: hasBreakfast, action: "openMealModalWithSlot('朝')" },
+        { label: 'サプリ', done: habits.supplement, action: "toggleDailyHabit('supplement')" },
+        { label: '瞑想', done: habits.meditation, action: "toggleDailyHabit('meditation')" },
+        { label: '入浴', done: habits.bath, action: "toggleDailyHabit('bath')" },
+        { label: 'ストレッチ', done: habits.stretch, action: "toggleDailyHabit('stretch')" }
       ];
       const doneCount = steps.filter(s => s.done).length;
       const scoreBadge = document.getElementById('routineScoreBadge');
@@ -1029,19 +1004,17 @@
       const flowGrid = document.getElementById('routineFlowGrid');
       if (flowGrid) {
         flowGrid.innerHTML = steps.map((s, idx) => `
-          <div class="p-3 rounded-xl border ${s.done ? 'bg-sage-50 border-sage-200' : 'bg-warmgray-50 border-warmgray-200'}">
+          <button type="button" onclick="${s.action}" class="p-3 rounded-xl border text-left transition ${
+            s.done
+              ? 'bg-sage-50 border-sage-300 hover:bg-sage-100'
+              : 'bg-warmgray-50 border-warmgray-200 hover:bg-warmgray-100'
+          }">
             <div class="text-[11px] text-warmgray-500">STEP ${idx + 1}</div>
             <div class="text-sm font-bold text-warmgray-800 mt-0.5">${s.label}</div>
-            <div class="text-[11px] mt-1 ${s.done ? 'text-sage-700 font-medium' : 'text-warmgray-400'}">${s.done ? '✓ 完了' : 'これから'}</div>
-          </div>
+            <div class="text-[11px] mt-1 ${s.done ? 'text-sage-700 font-medium' : 'text-warmgray-400'}">${s.done ? '✓ 完了' : 'タップで完了'}</div>
+          </button>
         `).join('');
       }
-
-      // 習慣トグル
-      updateHabitBtn('habitSupplementBtn', habits.supplement);
-      updateHabitBtn('habitBathBtn', habits.bath);
-      updateHabitBtn('habitStretchBtn', habits.stretch);
-      updateHabitBtn('habitMeditationBtn', habits.meditation);
 
       const memoInput = document.getElementById('todayMemoInput');
       if (memoInput) memoInput.value = state.memosByDate[d] || '';
@@ -1131,21 +1104,6 @@
       if (cInput) cInput.value = body.condition || '';
 
       renderCoach();
-    }
-
-    function updateHabitBtn(btnId, active) {
-      const btn = document.getElementById(btnId);
-      if (!btn) return;
-      btn.className = active
-        ? 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-sage-50 border-sage-300'
-        : 'p-3 rounded-xl border text-left transition flex items-center justify-between bg-white border-warmgray-200 hover:bg-warmgray-50';
-      const badge = btn.querySelector('.habit-state');
-      if (badge) {
-        badge.textContent = active ? '完了' : '未';
-        badge.className = active
-          ? 'habit-state text-xs px-2 py-0.5 rounded-full bg-sage-600 text-white'
-          : 'habit-state text-xs px-2 py-0.5 rounded-full bg-warmgray-100 text-warmgray-600';
-      }
     }
 
     function renderWeekMatrix() {
