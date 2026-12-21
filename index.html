@@ -402,7 +402,7 @@
             <div class="flex flex-wrap gap-1.5">
               <button type="button" onclick="appendMealPreset('たまご1個')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ たまご1個</button>
               <button type="button" onclick="appendMealPreset('手作りどうふ（豆乳200cc）')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 手作りどうふ（豆乳200cc）</button>
-              <button type="button" onclick="appendMealPreset('自然栽培玄米・16穀米・黒米・炒りごま・にがり・梅酢ごはん100g')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 雑穀梅酢ごはん100g</button>
+              <button type="button" onclick="appendMealPreset('雑穀入り玄米ご飯100g')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 雑穀入り玄米ご飯100g</button>
               <button type="button" onclick="appendMealPreset('納豆1パック')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 納豆1パック</button>
             </div>
           </div>
@@ -954,20 +954,52 @@
     }
 
     function buildCoachReply(userText) {
+      const src = String(userText || '');
+      const lower = src.toLowerCase();
       const meals = state.mealsByDate[state.selectedDate] || [];
       const proteinSum = meals.reduce((s, m) => s + (Number(m.protein) || 0), 0);
       const remaining = Math.max(0, 60 - proteinSum);
       const mealNames = meals.map(m => m.name).join('、');
-      if (userText.includes('息抜き') || userText.includes('疲れ') || userText.includes('眠い') || userText.includes('だるい') || userText.includes('うれしい') || userText.includes('よかった')) {
+
+      if (lower.includes('ビタミンd') || lower.includes('ビタミンｄ') || lower.includes('vitamin d')) {
+        const hasEggOrFish = meals.some(m => /鮭|さけ|鯖|さば|いわし|しらす|卵|たまご|オムレツ|きのこ|しいたけ|舞茸/.test(m.name || ''));
+        const base = 'ビタミンDは、鮭・さば・いわしなどの青魚、干ししいたけ・きくらげ・舞茸などのきのこ類、卵黄に多く含まれます。日光に10〜15分ほどあたることも助けになります。';
+        return hasEggOrFish
+          ? `${base} 今日の記録にも卵や魚介系の気配があるので、明日はきのこ汁や焼き魚を足すとさらに心強いですよ。`
+          : `${base} 今日はまだ少なめに見えたので、焼き魚・きのこスープ・卵料理のどれかを取り入れてみてくださいね。`;
+      }
+
+      if (src.includes('鉄分') || src.includes('貧血')) {
+        return '鉄分は、あさり・しじみ・レバー、小松菜やほうれん草、納豆、赤身肉、プルーンや棗（なつめ）などに含まれます。ビタミンC（レモン・柑橘・ブロッコリー）と一緒にとると吸収しやすくなりますよ。';
+      }
+
+      if (src.includes('カルシウム') || src.includes('骨')) {
+        return 'カルシウムは、しらす・桜えび・干しエビ、豆腐や厚揚げ、小松菜、ごま、ヨーグルトなどに豊富です。ビタミンDとセットで意識するとととのいやすいです。';
+      }
+
+      if (src.includes('たんぱく質') || src.includes('プロテイン')) {
+        const status = meals.length > 0
+          ? `今日は「${mealNames}」で現在${proteinSum}g（目安60gまであと${remaining}g）です。`
+          : '1食あたり15〜25gを目安に、朝・昼・夜で分けるのがおすすめです。';
+        return `${status} 卵・豆腐・納豆・魚・鶏むねなどを組み合わせると無理なく届きますよ。`;
+      }
+
+      if (src.includes('息抜き') || src.includes('疲れ') || src.includes('眠い') || src.includes('だるい') || src.includes('うれしい') || src.includes('よかった')) {
         return '今日も自分のペースで過ごせていて素敵ですね。温かい飲み物をひと口飲んで、心地よいリズムでととのえていきましょう。';
       }
-      if (userText.includes('むくみ')) {
+
+      if (src.includes('むくみ')) {
         return 'むくみ対策の夜ごはんには、カリウムや発酵食品を含む温かい汁物（豆腐とわかめのお味噌汁や、ペプチドだし＋梅酢スープなど）と、寝る前のやさしいストレッチがおすすめです。';
       }
-      if (meals.length > 0) {
-        return `今日は「${mealNames}」を記録されていて、たんぱく質は現在${proteinSum}gです（目安まであと${remaining}g）。夜は鮭や鶏むね・つみれ、しらすや豆腐、お野菜を少し足すとバランスが整いやすいですよ。`;
+
+      if (src.includes('夜ごはん') || src.includes('なに食べ') || src.includes('バランス')) {
+        if (meals.length > 0) {
+          return `今日は「${mealNames}」を記録されていて、たんぱく質は現在${proteinSum}gです（目安まであと${remaining}g）。夜は鮭や鶏むね・つみれ、しらすや豆腐、お野菜を少し足すとバランスが整いやすいですよ。`;
+        }
+        return '夜ごはんの相談ですね。お魚・鶏むね・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、50代からの身体にもやさしい一皿になります。';
       }
-      return '夜ごはんの相談ですね。お魚・鶏むね・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、50代からの身体にもやさしい一皿になります。';
+
+      return `「${src.trim()}」ですね。栄養のこと・夜ごはん・体調や気分のこと、気になる角度があればもう少し詳しく教えてくださいね。`;
     }
 
     function renderCoach() {
