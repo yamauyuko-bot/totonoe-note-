@@ -101,7 +101,7 @@
       </div>
     </div>
 
-    <!-- 6タブバー（今日・食事ログ・運動・ヨガ・体重・体調・AIととのえ相談・1週間バランス） -->
+    <!-- 6タブバー -->
     <nav class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto" aria-label="メインナビゲーション">
       <button type="button" data-tab="today" onclick="switchTab('today')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-sage-600 text-white">今日</button>
       <button type="button" data-tab="meals" onclick="switchTab('meals')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">食事ログ</button>
@@ -278,23 +278,7 @@
 
     <!-- ==================== 4. 体重・体調 ==================== -->
     <section id="panel-body" class="tab-panel space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
-          <div class="text-xs text-warmgray-500">選択日の体重</div>
-          <div id="bodyCurrentWeight" class="text-2xl font-bold text-warmgray-800 mt-1">--.- kg</div>
-          <div id="bodyDiffText" class="text-xs text-warmgray-500 mt-1">前日比 --</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
-          <div class="text-xs text-warmgray-500">体脂肪率・測定タイミング</div>
-          <div id="bodyFatVal" class="text-2xl font-bold text-warmgray-800 mt-1">--.- %</div>
-          <div id="bodyTimingVal" class="text-xs text-warmgray-500 mt-1">未設定</div>
-        </div>
-        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
-          <div class="text-xs text-warmgray-500">体調・むくみメモ</div>
-          <div id="bodyConditionPreview" class="text-sm font-medium text-warmgray-800 mt-1.5">まだ記録がありません</div>
-        </div>
-      </div>
-
+      <!-- 入力フォームを一番上に配置 -->
       <form onsubmit="saveBodyRecord(event)" class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs space-y-4">
         <h2 class="text-base font-bold text-warmgray-800">体重・体調を記録</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -322,6 +306,23 @@
         </div>
         <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">保存する</button>
       </form>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
+          <div class="text-xs text-warmgray-500">選択日の体重</div>
+          <div id="bodyCurrentWeight" class="text-2xl font-bold text-warmgray-800 mt-1">--.- kg</div>
+          <div id="bodyDiffText" class="text-xs text-warmgray-500 mt-1">前日比 --</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
+          <div class="text-xs text-warmgray-500">体脂肪率・測定タイミング</div>
+          <div id="bodyFatVal" class="text-2xl font-bold text-warmgray-800 mt-1">--.- %</div>
+          <div id="bodyTimingVal" class="text-xs text-warmgray-500 mt-1">未設定</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmgray-200 p-4 shadow-xs">
+          <div class="text-xs text-warmgray-500">体調・むくみメモ</div>
+          <div id="bodyConditionPreview" class="text-sm font-medium text-warmgray-800 mt-1.5">まだ記録がありません</div>
+        </div>
+      </div>
     </section>
 
     <!-- ==================== 5. AIととのえ相談 ==================== -->
@@ -330,7 +331,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base font-bold text-warmgray-800">AIととのえ相談</h2>
-            <p class="text-xs text-warmgray-500">夜ごはんの相談から、ちょっとした気分転換まで気楽にどうぞ。</p>
+            <p class="text-xs text-warmgray-500">気軽にひとことどうぞ。</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             <button type="button" onclick="sendQuickCoach('今日の続きで、夜ごはんに何を足すとバランスが良い？')" class="text-xs px-3 py-1.5 rounded-full bg-sage-50 text-sage-700 border border-sage-200 hover:bg-sage-100">夜ごはん相談</button>
@@ -341,9 +342,9 @@
 
         <div id="coachMessages" class="space-y-3 max-h-[420px] overflow-y-auto p-3 rounded-xl bg-warmgray-50 border border-warmgray-100"></div>
 
-        <form onsubmit="handleCoachSubmit(event)" class="flex gap-2">
-          <input id="coachInput" type="text" placeholder="例：昼は鮭おにぎりだったけど、夜はなに食べよう？ / 朝ヨガできた！" class="flex-1 text-sm rounded-xl border border-warmgray-200 bg-white px-3.5 py-2.5 focus:outline-none focus:border-sage-500" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700">送信</button>
+        <form onsubmit="handleCoachSubmit(event)" class="flex flex-col sm:flex-row gap-2">
+          <textarea id="coachInput" rows="3" placeholder="例：昼は鮭おにぎりだったけど、夜はなに食べよう？ / 朝ヨガできた！" class="flex-1 text-sm rounded-xl border border-warmgray-200 bg-white px-3.5 py-2.5 focus:outline-none focus:border-sage-500"></textarea>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-600 text-white text-sm font-medium hover:bg-sage-700 self-end sm:self-stretch">送信</button>
         </form>
 
         <div class="pt-3 border-t border-warmgray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -358,7 +359,6 @@
 
     <!-- ==================== 6. カレンダー ==================== -->
     <section id="panel-week" class="tab-panel space-y-4">
-      <!-- 月間カレンダーで見返す -->
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
@@ -417,7 +417,10 @@
       <div>
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-xs font-medium text-warmgray-600">栄養タグ（入力で自動選択・手動調整可）</span>
-          <span id="autoDetectHint" class="text-[11px] text-sage-700">自動判定待機中</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="applyAutoProteinEstimate()" class="text-[11px] px-2.5 py-1 rounded-lg bg-sage-50 text-sage-700 border border-sage-200 hover:bg-sage-100 font-medium">たんぱく質自動見積もり</button>
+            <span id="autoDetectHint" class="text-[11px] text-sage-700">自動判定待機中</span>
+          </div>
         </div>
         <div id="mealNutrientCheckboxes" class="flex flex-wrap gap-1.5"></div>
       </div>
@@ -493,30 +496,23 @@
     const STORAGE_KEY = 'totonoe_note_v1';
     const MOOD_OPTIONS = ['スッキリ', 'おだやか', 'うれしい', 'ちょっと疲れ気味', '眠い'];
 
-    // 50代からの身体で優先したい栄養素を先頭に配置
+    // 50代からの身体で優先したい栄養素を先頭に配置（カスタム食材反映済み）
     const NUTRIENTS = [
-      { id: 'protein', label: 'たんぱく質', priority: true, keywords: ['鶏', '豚', '牛', '鮭', 'さけ', '鯖', 'さば', '鮪', 'まぐろ', '卵', 'たまご', '豆腐', '納豆', '枝豆', 'ギリシャヨーグルト', 'プロテイン', '魚', '肉', 'エビ', 'いか'] },
-      { id: 'calcium', label: 'カルシウム', priority: true, keywords: ['牛乳', 'ヨーグルト', 'チーズ', '小松菜', 'しらす', '桜えび', 'ひじき', '豆腐', '厚揚げ'] },
-      { id: 'iron', label: '鉄分', priority: true, keywords: ['レバー', 'あさり', 'しじみ', 'ほうれん草', '小松菜', '納豆', '赤身', 'ひじき', 'プルーン'] },
-      { id: 'isoflavone', label: '大豆イソフラボン', priority: true, keywords: ['豆腐', '納豆', '豆乳', '味噌', 'みそ', '油揚げ', '厚揚げ', 'きなこ', '枝豆'] },
+      { id: 'protein', label: 'たんぱく質', priority: true, keywords: ['鶏', '豚', '牛', '鮭', 'さけ', '鯖', 'さば', '鮪', 'まぐろ', '卵', 'たまご', '豆腐', '納豆', '枝豆', 'ギリシャヨーグルト', 'プロテイン', '魚', '肉', 'つみれ', 'エビ', 'いか', 'しらす', 'サラダチキン', '豆乳ヨーグルト', '豆乳クリームチーズ', 'ペプチドだし', 'いりごま', 'ごま'] },
+      { id: 'calcium', label: 'カルシウム', priority: true, keywords: ['牛乳', 'ヨーグルト', 'チーズ', '小松菜', 'しらす', '桜えび', 'ひじき', '豆腐', '厚揚げ', '梅酢', 'あおさ', 'いりごま', 'ごま'] },
+      { id: 'iron', label: '鉄分', priority: true, keywords: ['レバー', 'あさり', 'しじみ', 'ほうれん草', '小松菜', '納豆', '赤身', 'ひじき', 'プルーン', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'あおさ', 'いりごま', 'ごま'] },
+      { id: 'isoflavone', label: '大豆イソフラボン', priority: true, keywords: ['豆腐', '納豆', '豆乳', '味噌', 'みそ', '油揚げ', '厚揚げ', 'きなこ', '枝豆', '豆乳ヨーグルト', '豆乳クリームチーズ'] },
       { id: 'vitaminD', label: 'ビタミンD', priority: true, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', 'しらす', 'きのこ', 'しいたけ', '舞茸', '卵'] },
-      { id: 'omega3', label: 'オメガ3', priority: true, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', '青魚', 'えごま', '亜麻仁', 'くるみ', 'チアシード'] },
-      { id: 'fiber', label: '食物繊維', priority: true, keywords: ['ごぼう', 'ブロッコリー', 'キャベツ', 'きのこ', '海藻', 'わかめ', 'もち麦', '玄米', 'オートミール', '豆', 'さつまいも', 'アボカド'] },
-      { id: 'fermented', label: '発酵食品', priority: true, keywords: ['納豆', '味噌', 'みそ', 'ヨーグルト', 'キムチ', 'ぬか漬け', 'チーズ', '甘酒', '塩麹'] },
-      { id: 'magnesium', label: 'マグネシウム', priority: false, keywords: ['アーモンド', 'ナッツ', '海藻', 'わかめ', '豆腐', '玄米', 'バナナ', 'カカオ'] },
-      { id: 'zinc', label: '亜鉛', priority: false, keywords: ['牡蠣', 'かき', '牛肉', '卵', 'カシューナッツ', 'チーズ'] },
-      { id: 'potassium', label: 'カリウム', priority: false, keywords: ['バナナ', 'アボカド', 'ほうれん草', 'きゅうり', 'トマト', 'スイカ', '海藻'] },
-      { id: 'vitaminB', label: 'ビタミンB群', priority: false, keywords: ['豚肉', '玄米', '卵', 'バナナ', 'レバー', 'まぐろ'] },
+      { id: 'omega3', label: 'オメガ3', priority: true, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', '青魚', 'えごま', '亜麻仁', 'くるみ', 'チアシード', 'いりごま', 'ごま'] },
+      { id: 'fiber', label: '食物繊維', priority: true, keywords: ['ごぼう', 'ブロッコリー', 'キャベツ', 'きのこ', '海藻', 'わかめ', 'あおさ', 'もち麦', '玄米', 'オートミール', '豆', 'さつまいも', 'アボカド', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'ねぎ', 'いりごま', 'ごま'] },
+      { id: 'fermented', label: '発酵食品', priority: true, keywords: ['納豆', '味噌', 'みそ', 'ヨーグルト', 'キムチ', 'ぬか漬け', 'チーズ', '甘酒', '塩麹', '梅酢', '豆乳ヨーグルト', '豆乳クリームチーズ'] },
+      { id: 'magnesium', label: 'マグネシウム', priority: false, keywords: ['アーモンド', 'ナッツ', '海藻', 'わかめ', 'あおさ', '豆腐', '玄米', 'バナナ', 'カカオ', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'いりごま', 'ごま'] },
+      { id: 'zinc', label: '亜鉛', priority: false, keywords: ['牡蠣', 'かき', '牛肉', '卵', 'カシューナッツ', 'チーズ', 'いりごま', 'ごま'] },
+      { id: 'potassium', label: 'カリウム', priority: false, keywords: ['バナナ', 'アボカド', 'ほうれん草', 'きゅうり', 'トマト', 'スイカ', '海藻', 'あおさ', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'ねぎ'] },
+      { id: 'vitaminB', label: 'ビタミンB群', priority: false, keywords: ['豚肉', '玄米', '卵', 'バナナ', 'レバー', 'まぐろ', 'しょうが'] },
       { id: 'vitaminC', label: 'ビタミンC', priority: false, keywords: ['キウイ', 'いちご', 'レモン', 'ブロッコリー', 'パプリカ', '柑橘'] },
-      { id: 'hydration', label: '水分・白湯', priority: false, keywords: ['白湯', 'お茶', 'ハーブティー', 'スープ', '味噌汁', '水'] }
+      { id: 'hydration', label: '水分・白湯', priority: false, keywords: ['白湯', 'お茶', 'ハーブティー', 'スープ', '味噌汁', '水', 'ペプチドだし', '梅酢'] }
     ];
-
-    let state = loadState();
-    let currentMealSlot = '朝';
-    let modalSelectedNutrients = new Set();
-    let editingMealId = null;
-    let calendarYear = Number((state.selectedDate || todayStr()).slice(0, 4));
-    let calendarMonth = Number((state.selectedDate || todayStr()).slice(5, 7)) - 1; // 0-11
 
     function shiftDateStr(dateStr, deltaDays) {
       const [y, m, d] = dateStr.split('-').map(Number);
@@ -541,7 +537,7 @@
         coachMessages: [
           {
             role: 'assistant',
-            text: 'こんにちは。ここは気楽な息抜きスペースです。夜ごはんの相談でも、ちょっとしたうれしい出来事でも、気が向いたときに声をかけてくださいね。'
+            text: getTimeGreetingText()
           }
         ],
         gasUrl: ''
@@ -556,6 +552,67 @@
         return { ...createDefaultState(), ...parsed, selectedDate: parsed.selectedDate || todayStr() };
       } catch (e) {
         return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    let currentMealSlot = '朝';
+    let modalSelectedNutrients = new Set();
+    let editingMealId = null;
+    let calendarYear = Number((state.selectedDate || todayStr()).slice(0, 4));
+    let calendarMonth = Number((state.selectedDate || todayStr()).slice(5, 7)) - 1;
+
+    function getTimeGreetingText() {
+      const h = new Date().getHours();
+      if (h < 11) return 'おはようございます。朝のスープやたんぱく質、無理なく整えていきましょう。';
+      if (h < 17) return 'こんにちは。午後のひと休み、気になることあればどうぞ。';
+      return 'おつかれさまです。夜ごはんや今日の振り返り、気軽にどうぞ。';
+    }
+
+    function estimateProteinFromText(text) {
+      const src = String(text || '');
+      let total = 0;
+      const rules = [
+        { pattern: /サラダチキン/g, g: 24 },
+        { pattern: /鶏むね|鶏胸|つみれ/g, g: 18 },
+        { pattern: /鮭|さけ|鯖|さば|魚/g, g: 20 },
+        { pattern: /卵|たまご/g, g: 6.5 },
+        { pattern: /納豆/g, g: 7.5 },
+        { pattern: /豆腐|厚揚げ/g, g: 10 },
+        { pattern: /しらす/g, g: 6 },
+        { pattern: /豆乳クリームチーズ/g, g: 0 },
+        { pattern: /豆乳ヨーグルト/g, g: 4 },
+        { pattern: /枝豆|きなこ/g, g: 5 },
+        { pattern: /ペプチドだし/g, g: 4 },
+        { pattern: /いりごま|ごま|あおさ|わかめ/g, g: 2 },
+        { pattern: /プンパニッケル|ライ麦|パン/g, g: 4 },
+        { pattern: /くるみ|ナッツ|なつめ|棗|デーツ/g, g: 3 }
+      ];
+      for (const r of rules) {
+        const m = src.match(r.pattern);
+        if (m) total += m.length * r.g;
+      }
+      return Math.round(total);
+    }
+
+    function applyAutoProteinEstimate() {
+      const nameEl = document.getElementById('mealNameInput');
+      const selEl = document.getElementById('mealProteinInput');
+      const hintEl = document.getElementById('autoDetectHint');
+      if (!nameEl || !selEl) return;
+      const est = estimateProteinFromText(nameEl.value);
+      const options = Array.from(selEl.options).map((o) => Number(o.value));
+      if (options.length) {
+        const nearest = options.reduce((prev, curr) =>
+          Math.abs(curr - est) < Math.abs(prev - est) ? curr : prev
+        );
+        selEl.value = String(nearest);
+      }
+      if (hintEl) {
+        hintEl.textContent = `推定 約${est}g`;
+      }
+      if (typeof showToast === 'function') {
+        showToast(`推定たんぱく質：約${est}gを反映しました`);
       }
     }
 
@@ -723,6 +780,9 @@
 
     function openMealModalWithSlot(slot) {
       initProteinOptions();
+      editingMealId = null;
+      const titleEl = document.querySelector('#mealModal h3');
+      if (titleEl) titleEl.textContent = '食事を記録';
       currentMealSlot = slot || '朝';
       const nameInput = document.getElementById('mealNameInput');
       const proteinInput = document.getElementById('mealProteinInput');
@@ -737,6 +797,7 @@
     }
 
     function openEditMealModal(id) {
+      initProteinOptions();
       const d = state.selectedDate;
       const meal = (state.mealsByDate[d] || []).find(m => m.id === id);
       if (!meal) return;
@@ -953,12 +1014,12 @@
         return '今日も自分のペースで過ごせていて素敵ですね。温かい飲み物をひと口飲んで、心地よいリズムでととのえていきましょう。';
       }
       if (userText.includes('むくみ')) {
-        return 'むくみ対策の夜ごはんには、カリウムや発酵食品を含む温かい汁物（豆腐とわかめのお味噌汁など）と、寝る前のやさしいストレッチがおすすめです。';
+        return 'むくみ対策の夜ごはんには、カリウムや発酵食品を含む温かい汁物（豆腐とわかめのお味噌汁や、ペプチドだし＋梅酢スープなど）と、寝る前のやさしいストレッチがおすすめです。';
       }
       if (meals.length > 0) {
-        return `今日は「${mealNames}」を記録されていて、たんぱく質は現在${proteinSum}gです（目安まであと${remaining}g）。夜は鮭や豆腐、お野菜を少し足すとバランスが整いやすいですよ。`;
+        return `今日は「${mealNames}」を記録されていて、たんぱく質は現在${proteinSum}gです（目安まであと${remaining}g）。夜は鮭や鶏むね・つみれ、しらすや豆腐、お野菜を少し足すとバランスが整いやすいですよ。`;
       }
-      return '夜ごはんの相談ですね。お魚・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、50代からの身体にもやさしい一皿になります。';
+      return '夜ごはんの相談ですね。お魚・鶏むね・卵・大豆製品の中から1つと、温かいお野菜やスープを合わせると、50代からの身体にもやさしい一皿になります。';
     }
 
     function renderCoach() {
@@ -968,7 +1029,7 @@
         const isUser = m.role === 'user';
         return `
           <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
+            <div class="${isUser ? 'max-w-[85%]' : 'w-full'} rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
               isUser ? 'bg-sage-600 text-white' : 'bg-white text-warmgray-800 border border-warmgray-200'
             }">${escapeHtml(m.text)}</div>
           </div>
@@ -1031,7 +1092,7 @@
 
       label.textContent = `${calendarYear}年 ${calendarMonth + 1}月`;
 
-      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay(); // 0=日
+      const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
       const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
       const cells = [];
 
@@ -1300,7 +1361,7 @@
         dotsWrap.innerHTML = html;
       }
 
-      // ルーティン流れ（6ステップ・タップで切替/記録）
+      // ルーティン流れ（6ステップ）
       const hasBreakfast = meals.some(m => m.slot === '朝');
       const steps = [
         { label: '朝ヨガ', done: hasMorningYoga, action: "openActivityModal('朝ヨガ', 15, '朝')" },
@@ -1402,9 +1463,9 @@
           `).join('');
       }
 
-      // 1週間バランス
       // カレンダー描画
       renderMonthlyCalendar();
+
       // 体重・体調タブ
       const bWeight = document.getElementById('bodyCurrentWeight');
       const bDiff = document.getElementById('bodyDiffText');
