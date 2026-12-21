@@ -396,7 +396,16 @@
       <div class="space-y-3">
         <div>
           <label for="mealNameInput" class="block text-xs font-medium text-warmgray-600 mb-1">メニュー・食材</label>
-          <textarea id="mealNameInput" rows="3" oninput="onMealNameInput()" placeholder="例：カオ・ナー・ガイ・トート、空芯菜の炒め、干しエビ入りオムレツ" class="w-full rounded-xl border border-warmgray-200 px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:border-sage-500"></textarea>
+          <textarea id="mealNameInput" rows="3" oninput="onMealNameInput()" placeholder="例：たまご1個、手作りどうふ（豆乳200cc）、玄米16穀ご飯100g" class="w-full rounded-xl border border-warmgray-200 px-3 py-2.5 text-sm leading-relaxed focus:outline-none focus:border-sage-500"></textarea>
+          <div class="mt-2">
+            <div class="text-[11px] text-warmgray-500 mb-1">よく食べる定番（タップで追加）</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="appendMealPreset('たまご1個')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ たまご1個</button>
+              <button type="button" onclick="appendMealPreset('手作りどうふ（豆乳200cc）')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 手作りどうふ（豆乳200cc）</button>
+              <button type="button" onclick="appendMealPreset('自然栽培玄米・16穀米・黒米・炒りごま・にがり・梅酢ごはん100g')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 雑穀梅酢ごはん100g</button>
+              <button type="button" onclick="appendMealPreset('納豆1パック')" class="text-[11px] px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700 hover:bg-sage-50 hover:border-sage-200">+ 納豆1パック</button>
+            </div>
+          </div>
         </div>
         <div class="max-w-[160px]">
           <label for="mealProteinInput" class="block text-xs font-medium text-warmgray-600 mb-1">たんぱく質 (g)</label>
@@ -598,6 +607,10 @@
       }
       let total = 0;
       const rules = [
+        { pattern: /手作りどうふ|豆乳200|豆乳/g, g: 7.5 },
+        { pattern: /たまご|卵/g, g: 6.5 },
+        { pattern: /16穀米|黒米|玄米|雑穀/g, g: 3 },
+        { pattern: /炒りごま|いりごま|ごま/g, g: 1.5 },
         { pattern: /カオ・ナー・ガイ・トート|ガイトート|唐揚げ/g, g: 24 },
         { pattern: /オムレツ/g, g: 14 },
         { pattern: /干しエビ/g, g: 5 },
@@ -605,7 +618,6 @@
         { pattern: /サラダチキン/g, g: 24 },
         { pattern: /鶏むね|鶏胸|つみれ/g, g: 18 },
         { pattern: /鮭|さけ|鯖|さば|魚/g, g: 20 },
-        { pattern: /卵|たまご/g, g: 6.5 },
         { pattern: /納豆/g, g: 7.5 },
         { pattern: /豆腐|厚揚げ/g, g: 10 },
         { pattern: /しらす/g, g: 6 },
@@ -613,7 +625,7 @@
         { pattern: /豆乳ヨーグルト/g, g: 4 },
         { pattern: /枝豆|きなこ/g, g: 5 },
         { pattern: /ペプチドだし/g, g: 4 },
-        { pattern: /いりごま|ごま|あおさ|わかめ/g, g: 2 },
+        { pattern: /あおさ|わかめ/g, g: 2 },
         { pattern: /プンパニッケル|ライ麦|パン/g, g: 4 },
         { pattern: /くるみ|ナッツ|なつめ|棗|デーツ/g, g: 3 }
       ];
@@ -622,6 +634,15 @@
         if (m) total += m.length * r.g;
       }
       return Math.round(total);
+    }
+
+    function appendMealPreset(presetText) {
+      const input = document.getElementById('mealNameInput');
+      if (!input) return;
+      const current = input.value.trim();
+      input.value = current ? `${current}、${presetText}` : presetText;
+      onMealNameInput();
+      applyAutoProteinEstimate();
     }
 
     function applyAutoProteinEstimate() {
@@ -755,7 +776,9 @@
       const sel = document.getElementById('mealProteinInput');
       if (!sel) return;
       const options = [];
-      for (let g = 0; g <= 200; g += 10) options.push(`<option value="${g}">${g}g</option>`);
+      for (let g = 0; g <= 120; g += 5) {
+        options.push(`<option value="${g}">${g}g</option>`);
+      }
       sel.innerHTML = options.join('');
     }
 
