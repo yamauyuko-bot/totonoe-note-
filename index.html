@@ -549,7 +549,17 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return createDefaultState();
         const parsed = JSON.parse(raw);
-        return { ...createDefaultState(), ...parsed, selectedDate: parsed.selectedDate || todayStr() };
+        const merged = { ...createDefaultState(), ...parsed, selectedDate: parsed.selectedDate || todayStr() };
+        // 古い初期挨拶が残っている場合は、現在の時間帯別あいさつに更新する
+        if (
+          Array.isArray(merged.coachMessages) &&
+          merged.coachMessages.length > 0 &&
+          merged.coachMessages[0].role === 'assistant' &&
+          String(merged.coachMessages[0].text || '').includes('ここは気楽な息抜きスペースです')
+        ) {
+          merged.coachMessages[0].text = getTimeGreetingText();
+        }
+        return merged;
       } catch (e) {
         return createDefaultState();
       }
