@@ -207,7 +207,7 @@
           <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ（★優先8項目を先頭に表示）</h2>
           <button type="button" onclick="switchTab('meals')" class="text-xs text-sage-700 hover:underline">食事ログへ</button>
         </div>
-        <p class="text-xs text-warmgray-500 mb-3">★は意識したい8項目（たんぱく質・カルシウム・ビタミンD・大豆イソフラボン・食物繊維・ビタミンK・マグネシウム・鉄分）です。食事記録から自動判定されます。</p>
+        <p class="text-xs text-warmgray-500 mb-3">★は意識したい8項目です。<strong>タグをタップすると、その栄養素の効果と含まれる食材が見られます。</strong></p>
         <div id="todayNutrientTags" class="flex flex-wrap gap-1.5"></div>
       </div>
     </section>
@@ -491,37 +491,94 @@
     </div>
   </div>
 
+  <!-- ==================== 栄養素ガイドモーダル ==================== -->
+  <div id="nutrientInfoModal" class="modal-backdrop fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="nutrientInfoTitle" class="text-base font-bold text-warmgray-800">栄養素ガイド</h3>
+        <button type="button" onclick="closeModal('nutrientInfoModal')" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-sm">
+        <div class="p-3 rounded-xl bg-sage-50 border border-sage-200">
+          <div class="text-xs font-bold text-sage-700 mb-1">主な働き・うれしい効果</div>
+          <p id="nutrientInfoEffect" class="text-warmgray-800 leading-relaxed"></p>
+        </div>
+        <div>
+          <div class="text-xs font-bold text-warmgray-600 mb-1.5">多く含まれる食材（例）</div>
+          <div id="nutrientInfoFoods" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeModal('nutrientInfoModal')" class="px-4 py-2 rounded-xl text-sm bg-sage-600 text-white font-medium hover:bg-sage-700">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'totonoe_note_v1';
     const MOOD_OPTIONS = ['スッキリ', 'おだやか', 'うれしい', 'ちょっと疲れ気味', '眠い'];
 
     const NUTRIENTS = [
-      { id: 'protein', label: 'たんぱく質', priority: true, keywords: ['鶏', '豚', '牛', '鮭', 'さけ', '鯖', 'さば', '鮪', 'まぐろ', '卵', 'たまご', '豆腐', '納豆', '枝豆', 'ギリシャヨーグルト', 'プロテイン', '魚', '肉', 'つみれ', 'エビ', 'いか', 'しらす', 'サラダチキン', '豆乳ヨーグルト', '豆乳クリームチーズ', 'ペプチドだし', 'いりごま', 'ごま', '唐揚げ', 'ガイトート', 'カオ・ナー・ガイ・トート', 'オムレツ', '干しエビ'] },
-      { id: 'calcium', label: 'カルシウム', priority: true, keywords: ['牛乳', 'ヨーグルト', 'チーズ', '小松菜', 'しらす', '桜えび', 'ひじき', '豆腐', '厚揚げ', '梅酢', 'あおさ', 'いりごま', 'ごま', '干しエビ'] },
-      { id: 'vitaminD', label: 'ビタミンD', priority: true, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', 'しらす', 'きのこ', 'しいたけ', '舞茸', '卵', 'オムレツ'] },
-      { id: 'isoflavone', label: '大豆イソフラボン', priority: true, keywords: ['豆腐', '納豆', '豆乳', '味噌', 'みそ', '油揚げ', '厚揚げ', 'きなこ', '枝豆', '豆乳ヨーグルト', '豆乳クリームチーズ'] },
-      { id: 'fiber', label: '食物繊維', priority: true, keywords: ['ごぼう', 'ブロッコリー', 'キャベツ', 'きのこ', '海藻', 'わかめ', 'あおさ', 'もち麦', '玄米', 'オートミール', '豆', 'さつまいも', 'アボカド', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'ねぎ', 'いりごま', 'ごま', '空芯菜'] },
-      { id: 'vitaminK', label: 'ビタミンK', priority: true, keywords: ['納豆', 'モロヘイヤ', '明日葉', 'パセリ', '春菊', '小松菜', 'ほうれん草', 'ブロッコリー', 'わかめ', 'のり', 'あおさ', 'キャベツ', 'ひじき', '空芯菜'] },
-      { id: 'magnesium', label: 'マグネシウム', priority: true, keywords: ['アーモンド', 'ナッツ', '海藻', 'わかめ', 'あおさ', '豆腐', '玄米', 'バナナ', 'カカオ', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'いりごま', 'ごま'] },
-      { id: 'iron', label: '鉄分', priority: true, keywords: ['レバー', 'あさり', 'しじみ', 'ほうれん草', '小松菜', '納豆', '赤身', 'ひじき', 'プルーン', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'あおさ', 'いりごま', 'ごま', '空芯菜'] },
-      { id: 'antioxidant', label: '抗酸化', priority: false, keywords: ['トマト', 'ブロッコリー', 'パプリカ', 'ブルーベリー', 'ベリー', '緑茶', 'カカオ', '高カカオ', 'チョコレート', '黒米', '赤ワイン', '鮭', 'さけ', 'エビ', 'なつめ', '棗', 'デーツ', 'ごま', 'いりごま', 'くるみ', 'アーモンド', 'ナッツ', 'アボカド', '空芯菜', 'ターメリック', 'カレー', '生姜', 'しょうが', 'にんにく'] },
-      { id: 'omega3', label: 'オメガ3', priority: false, keywords: ['鮭', 'さけ', '鯖', 'さば', 'いわし', '青魚', 'えごま', '亜麻仁', 'くるみ', 'チアシード', 'いりごま', 'ごま'] },
-      { id: 'fermented', label: '発酵食品', priority: false, keywords: ['納豆', '味噌', 'みそ', 'ヨーグルト', 'キムチ', 'ぬか漬け', 'チーズ', '甘酒', '塩麹', '梅酢', '豆乳ヨーグルト', '豆乳クリームチーズ'] },
-      { id: 'zinc', label: '亜鉛', priority: false, keywords: ['牡蠣', 'かき', '牛肉', '卵', 'カシューナッツ', 'チーズ', 'いりごま', 'ごま'] },
-      { id: 'potassium', label: 'カリウム', priority: false, keywords: ['バナナ', 'アボカド', 'ほうれん草', 'きゅうり', 'トマト', 'スイカ', '海藻', 'あおさ', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'ねぎ', '空芯菜'] },
-      { id: 'vitaminB', label: 'ビタミンB群', priority: false, keywords: ['豚肉', '玄米', '卵', 'バナナ', 'レバー', 'まぐろ', 'しょうが'] },
-      { id: 'vitaminC', label: 'ビタミンC', priority: false, keywords: ['キウイ', 'いちご', 'レモン', 'ブロッコリー', 'パプリカ', '柑橘', '空芯菜'] }
+      { id: 'protein', label: 'たんぱく質', priority: true, keywords: ['鶏', '豚', '牛', '鮭', 'さけ', 'シャケ', '鯖', 'さば', '鮪', 'まぐろ', '卵', 'たまご', '玉子', '豆腐', 'どうふ', '納豆', '枝豆', 'ギリシャヨーグルト', 'プロテイン', '魚', '肉', 'つみれ', 'エビ', 'いか', 'しらす', 'サラダチキン', '豆乳ヨーグルト', '豆乳', 'ペプチドだし', 'いりごま', '炒りごま', 'ごま', 'オムレツ', '唐揚げ', 'ガイトート'] },
+      { id: 'calcium', label: 'カルシウム', priority: true, keywords: ['牛乳', 'ヨーグルト', 'チーズ', '小松菜', 'しらす', '桜えび', '干しエビ', 'ひじき', '豆腐', 'どうふ', '厚揚げ', '梅酢', 'あおさ', 'いりごま', '炒りごま', 'ごま'] },
+      { id: 'vitaminD', label: 'ビタミンD', priority: true, keywords: ['鮭', 'さけ', 'シャケ', '鯖', 'さば', 'いわし', 'しらす', 'きのこ', 'しいたけ', '舞茸', '卵', 'たまご', '玉子', 'オムレツ'] },
+      { id: 'isoflavone', label: '大豆イソフラボン', priority: true, keywords: ['豆腐', 'どうふ', '納豆', '豆乳', '味噌', 'みそ', '油揚げ', '厚揚げ', 'きなこ', '枝豆', '豆乳ヨーグルト'] },
+      { id: 'fiber', label: '食物繊維', priority: true, keywords: ['ごぼう', 'ブロッコリー', 'キャベツ', '大根', '人参', '白菜', 'たまねぎ', 'きのこ', '海藻', 'わかめ', 'あおさ', 'もち麦', '玄米', '雑穀', '16穀', '黒米', 'オートミール', '豆', 'さつまいも', 'アボカド', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'ねぎ', 'いりごま', '炒りごま', 'ごま', 'みかん', 'りんご', 'バナナ', '空芯菜'] },
+      { id: 'vitaminK', label: 'ビタミンK', priority: true, keywords: ['納豆', 'モロヘイヤ', '小松菜', 'ほうれん草', 'ブロッコリー', '空芯菜', 'わかめ', '海苔', 'あおさ', 'キャベツ'] },
+      { id: 'magnesium', label: 'マグネシウム', priority: true, keywords: ['アーモンド', 'ナッツ', '海藻', 'わかめ', 'あおさ', '豆腐', 'どうふ', '玄米', '雑穀', '16穀', 'にがり', 'バナナ', 'カカオ', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'いりごま', '炒りごま', 'ごま'] },
+      { id: 'iron', label: '鉄分', priority: true, keywords: ['レバー', 'あさり', 'しじみ', 'ほうれん草', '小松菜', '納豆', '赤身', 'ひじき', 'プルーン', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'あおさ', 'いりごま', '炒りごま', 'ごま'] },
+      { id: 'antioxidant', label: '抗酸化', priority: false, keywords: ['トマト', 'ブロッコリー', 'ブルーベリー', '黒米', '鮭', 'さけ', 'シャケ', 'エビ', '干しエビ', 'ごま', 'いりごま', '炒りごま', 'ナッツ', '緑茶', 'ターメリック', 'カレー', 'みかん', 'りんご'] },
+      { id: 'omega3', label: 'オメガ3', priority: false, keywords: ['鮭', 'さけ', 'シャケ', '鯖', 'さば', 'いわし', '青魚', 'えごま', '亜麻仁', 'くるみ', 'チアシード', 'いりごま', '炒りごま', 'ごま'] },
+      { id: 'fermented', label: '発酵食品', priority: false, keywords: ['納豆', '味噌', 'みそ', 'ヨーグルト', 'キムチ', 'ぬか漬け', 'チーズ', '甘酒', '塩麹', '梅酢', '豆乳ヨーグルト'] },
+      { id: 'zinc', label: '亜鉛', priority: false, keywords: ['牡蠣', 'かき', '牛肉', '卵', 'たまご', '玉子', 'カシューナッツ', 'チーズ', 'いりごま', '炒りごま', 'ごま'] },
+      { id: 'potassium', label: 'カリウム', priority: false, keywords: ['バナナ', 'アボカド', 'ほうれん草', 'きゅうり', 'トマト', 'スイカ', '海藻', 'あおさ', 'プンパニッケル', 'ライ麦', 'なつめ', '棗', 'デーツ', 'ねぎ', '空芯菜', 'みかん', 'りんご'] },
+      { id: 'vitaminB', label: 'ビタミンB群', priority: false, keywords: ['豚', '玄米', '雑穀', '卵', 'たまご', 'バナナ', 'レバー', 'まぐろ', 'しょうが'] },
+      { id: 'vitaminC', label: 'ビタミンC', priority: false, keywords: ['キウイ', 'いちご', 'レモン', 'みかん', 'ブロッコリー', 'パプリカ', '空芯菜', 'りんご'] }
     ];
 
-    function shiftDateStr(dateStr, deltaDays) {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d + deltaDays);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    const NUTRIENT_GUIDES = {
+      protein: { effect: '筋肉・肌・髪・ホルモン・免疫の材料になり、50代からの代謝や体力を支えます。', foods: ['鶏むね肉', '鮭・さば', '卵', '豆腐・納豆', 'しらす', '豆乳ヨーグルト', 'つみれ'] },
+      calcium: { effect: '骨や歯をつくるほか、筋肉や神経の働きを安定させる大切な栄養素です。', foods: ['しらす', '干しエビ', '桜えび', '豆腐・厚揚げ', '小松菜', 'いりごま', 'あおさ', 'ヨーグルト'] },
+      vitaminD: { effect: 'カルシウムの吸収を助け、骨の健康や免疫維持をサポートします。日光浴も効果的です。', foods: ['鮭', 'さば', 'いわし', 'しらす', '干ししいたけ', '舞茸', '卵黄'] },
+      isoflavone: { effect: 'エストロゲンと似た働きを持ち、50代からの骨密度維持やゆらぎ期のケアに役立ちます。', foods: ['豆腐', '納豆', '豆乳', '味噌', '厚揚げ・油揚げ', 'きなこ', '枝豆'] },
+      fiber: { effect: '腸内環境を整えてお通じをスムーズにし、血糖値の急上昇をおだやかにします。', foods: ['玄米・雑穀', 'ごぼう', 'きのこ', 'わかめ・あおさ', 'ブロッコリー', 'アボカド', '棗（なつめ）', 'プンパニッケル'] },
+      vitaminK: { effect: 'カルシウムを骨にしっかり定着させ、血液凝固をサポートします。', foods: ['納豆', 'モロヘイヤ', '小松菜', 'ほうれん草', 'ブロッコリー', '空芯菜', 'わかめ・海苔'] },
+      magnesium: { effect: '骨の形成や筋肉・神経のリラックス、睡眠や便通のサポートに関わる栄養素です。', foods: ['豆腐', '海藻（あおさ・わかめ）', '玄米', 'アーモンド・ナッツ', 'いりごま', 'バナナ', 'カカオ'] },
+      iron: { effect: '全身に酸素を運ぶ赤血球の材料。疲れやすさ・冷え・めまい予防に大切です。', foods: ['あさり・しじみ', 'レバー', '赤身肉', '小松菜', 'ほうれん草', '納豆', 'ひじき', '棗（なつめ）'] },
+      antioxidant: { effect: '活性酸素から体を守り、血管や肌のエイジングケア・疲労回復を助けます。', foods: ['トマト', 'ブロッコリー', '黒米', '鮭', 'エビ', 'ごま', 'ナッツ', '緑茶', 'ターメリック'] },
+      omega3: { effect: '血液や血管をしなやかに保ち、脳や肌のうるおいをサポートする良質な脂です。', foods: ['鮭', 'さば', 'いわし', 'えごま油', '亜麻仁油', 'くるみ', 'チアシード'] },
+      fermented: { effect: '腸内の善玉菌を増やし、消化吸収や免疫バランスを整えます。', foods: ['納豆', '味噌', 'ヨーグルト', '豆乳ヨーグルト', '梅酢', '塩麹', 'キムチ', 'ぬか漬け'] },
+      zinc: { effect: '味覚を正常に保ち、肌や粘膜の修復・免疫機能の維持に役立ちます。', foods: ['牡蠣', '牛肉', '卵', 'チーズ', 'カシューナッツ', 'いりごま'] },
+      potassium: { effect: '余分な塩分（ナトリウム）の排出をうながし、むくみ対策に役立ちます。', foods: ['バナナ', 'アボカド', 'ほうれん草', 'きゅうり', 'トマト', '海藻', '空芯菜', '棗（なつめ）'] },
+      vitaminB: { effect: '糖質・脂質・たんぱく質をエネルギーに変え、疲労回復をサポートします。', foods: ['豚肉', '玄米', '卵', 'バナナ', 'レバー', 'まぐろ', 'しょうが'] },
+      vitaminC: { effect: 'コラーゲンの生成や抗酸化、鉄分の吸収アップに欠かせないビタミンです。', foods: ['キウイ', 'いちご', 'レモン・柑橘', 'ブロッコリー', 'パプリカ', '空芯菜'] }
+    };
+
+    function openNutrientInfoModal(nutrientId) {
+      const n = NUTRIENTS.find(x => x.id === nutrientId);
+      if (!n) return;
+      const guide = NUTRIENT_GUIDES[nutrientId] || { effect: '体の調子を整える大切な栄養素です。', foods: n.keywords.slice(0, 8) };
+      const titleEl = document.getElementById('nutrientInfoTitle');
+      const effectEl = document.getElementById('nutrientInfoEffect');
+      const foodsEl = document.getElementById('nutrientInfoFoods');
+      if (titleEl) titleEl.textContent = `${n.priority ? '★ ' : ''}${n.label}`;
+      if (effectEl) effectEl.textContent = guide.effect;
+      if (foodsEl) {
+        foodsEl.innerHTML = guide.foods.map(f => `<span class="text-xs px-2.5 py-1 rounded-full bg-warmgray-50 border border-warmgray-200 text-warmgray-700">${escapeHtml(f)}</span>`).join('');
+      }
+      openModal('nutrientInfoModal');
     }
 
     function todayStr() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function shiftDateStr(dateStr, deltaDays) {
+      const base = dateStr || todayStr();
+      const [y, m, d] = base.split('-').map(Number);
+      const dt = new Date(y, (m || 1) - 1, (d || 1) + Number(deltaDays || 0));
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
     function getTimeGreetingText() {
@@ -843,10 +900,23 @@
       const text = nameInput ? nameInput.value : '';
       const learned = findLearnedFood(text);
       const detected = detectNutrientsFromText(text);
-      modalSelectedNutrients = new Set(learned && learned.nutrients && learned.nutrients.length ? learned.nutrients : detected);
+      // 学習済みのタグと、今回の入力から新しく判定したタグを合算する（上書きによる取りこぼしを防止）
+      const merged = new Set(detected);
+      if (learned && Array.isArray(learned.nutrients)) {
+        learned.nutrients.forEach(id => merged.add(id));
+      }
+      modalSelectedNutrients = merged;
       renderMealNutrientCheckboxes();
       if (hint) {
-        hint.textContent = learned ? `学習済 ${modalSelectedNutrients.size}件` : (detected.length > 0 ? `${detected.length}件を自動選択` : '自動判定待機中');
+        if (learned && detected.length > 0) {
+          hint.textContent = `学習＋自動判定 ${merged.size}件`;
+        } else if (learned) {
+          hint.textContent = `学習済 ${merged.size}件`;
+        } else if (detected.length > 0) {
+          hint.textContent = `${detected.length}件を自動選択`;
+        } else {
+          hint.textContent = '自動判定待機中';
+        }
       }
     }
 
@@ -1254,7 +1324,7 @@
         const sortedNutrients = [...NUTRIENTS].sort((a, b) => Number(b.priority) - Number(a.priority));
         tagWrap.innerHTML = sortedNutrients.map(n => {
           const hit = collectedNutrients.has(n.id);
-          return `<span class="text-xs px-2.5 py-1 rounded-full border ${hit ? 'bg-sage-600 text-white border-sage-600' : n.priority ? 'bg-sage-50 text-sage-700 border-sage-200' : 'bg-warmgray-50 text-warmgray-500 border-warmgray-200'}">${n.priority ? '★ ' : ''}${escapeHtml(n.label)}</span>`;
+          return `<button type="button" onclick="openNutrientInfoModal('${n.id}')" class="text-xs px-2.5 py-1 rounded-full border transition cursor-pointer hover:opacity-85 ${hit ? 'bg-sage-600 text-white border-sage-600' : n.priority ? 'bg-sage-50 text-sage-700 border-sage-200' : 'bg-warmgray-50 text-warmgray-500 border-warmgray-200'}">${n.priority ? '★ ' : ''}${escapeHtml(n.label)}</button>`;
         }).join('');
       }
 
