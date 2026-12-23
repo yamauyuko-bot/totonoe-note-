@@ -204,10 +204,10 @@
 
       <div class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-xs">
         <div class="flex items-center justify-between mb-2">
-          <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ（50代からの重要栄養素を優先）</h2>
+          <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ（★優先8項目を先頭に表示）</h2>
           <button type="button" onclick="switchTab('meals')" class="text-xs text-sage-700 hover:underline">食事ログへ</button>
         </div>
-        <p class="text-xs text-warmgray-500 mb-3">★は50代からの身体で意識したい栄養素です。食事記録のメニュー名から自動判定されます。</p>
+        <p class="text-xs text-warmgray-500 mb-3">★は意識したい8項目（たんぱく質・カルシウム・ビタミンD・大豆イソフラボン・食物繊維・ビタミンK・マグネシウム・鉄分）です。食事記録から自動判定されます。</p>
         <div id="todayNutrientTags" class="flex flex-wrap gap-1.5"></div>
       </div>
     </section>
@@ -1251,7 +1251,8 @@
       meals.forEach(m => (m.nutrients || []).forEach(id => collectedNutrients.add(id)));
       const tagWrap = document.getElementById('todayNutrientTags');
       if (tagWrap) {
-        tagWrap.innerHTML = NUTRIENTS.map(n => {
+        const sortedNutrients = [...NUTRIENTS].sort((a, b) => Number(b.priority) - Number(a.priority));
+        tagWrap.innerHTML = sortedNutrients.map(n => {
           const hit = collectedNutrients.has(n.id);
           return `<span class="text-xs px-2.5 py-1 rounded-full border ${hit ? 'bg-sage-600 text-white border-sage-600' : n.priority ? 'bg-sage-50 text-sage-700 border-sage-200' : 'bg-warmgray-50 text-warmgray-500 border-warmgray-200'}">${n.priority ? '★ ' : ''}${escapeHtml(n.label)}</span>`;
         }).join('');
