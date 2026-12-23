@@ -367,11 +367,6 @@
       <div id="syncStatusText" class="text-xs text-warmgray-500">ローカル保存（localStorage）が有効です。</div>
       <div class="flex flex-wrap gap-2 justify-end pt-2">
         <button type="button" onclick="saveGasUrl()" class="px-3 py-2 rounded-xl bg-warmgray-100 text-xs font-medium">URL保存</button>
-        <button type="button" onclick="exportBackupJson()" class="px-3 py-2 rounded-xl bg-warmgray-100 text-xs font-medium">JSON書出</button>
-        <label class="px-3 py-2 rounded-xl bg-warmgray-100 text-xs font-medium cursor-pointer">
-          JSON読込
-          <input type="file" accept="application/json" class="hidden" onchange="importBackupJson(event)" />
-        </label>
         <button type="button" onclick="pullFromCloud()" class="px-3 py-2 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 text-xs font-medium">読み込む</button>
         <button type="button" onclick="pushToCloud()" class="px-3.5 py-2 rounded-xl bg-sage-600 text-white text-xs font-medium">保存する</button>
       </div>
