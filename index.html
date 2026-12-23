@@ -104,7 +104,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[11px] sm:text-xs font-medium text-warmgray-500">食事・たんぱく質</span>
-                <span id="todayStarBadge" class="text-[10px] sm:text-[11px] text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full font-medium">★ 0/7 点灯</span>
+                <span id="todayStarBadge" class="text-[10px] sm:text-[11px] text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full font-medium">★ 0/8 点灯</span>
               </div>
               <div class="mt-1 sm:mt-2 flex items-baseline gap-1.5">
                 <span id="todayProteinVal" class="text-2xl sm:text-3xl font-bold text-warmgray-800">0g</span>
@@ -115,7 +115,7 @@
               </div>
               <p id="todayMissingHint" class="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-warmgray-500 truncate">不足★：記録するとヒントが出ます</p>
             </div>
-            <div id="todayMealRing" class="shrink-0 w-14 h-14 flex items-center justify-center" aria-label="今日の★栄養リング"></div>
+            <div id="todayMealRing" class="shrink-0 w-14 h-14 flex items-center justify-center" aria-label="今日の★8栄養リング"></div>
           </div>
         </div>
 
@@ -157,9 +157,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ</h2>
-            <p class="text-xs text-warmgray-500">★7項目を優先表示しています。タップで効果・食材ガイドを表示します。</p>
+            <p class="text-xs text-warmgray-500">★8項目を優先表示しています。タップで効果・食材ガイドを表示します。</p>
           </div>
-          <span id="todayNutriSummary" class="text-xs font-medium text-sage-700">0 / 12 点灯</span>
+          <span id="todayNutriSummary" class="text-xs font-medium text-sage-700">0 / 11 点灯</span>
         </div>
         <div id="todayNutrientChips" class="flex flex-wrap gap-2"></div>
         <div id="nutrientGuideBox" class="hidden p-3 rounded-xl bg-sage-50 border border-sage-200 text-xs text-warmgray-700"></div>
@@ -330,7 +330,7 @@
       </div>
       <div class="flex flex-wrap gap-1.5">
         <button type="button" onclick="applyMealPreset('雑穀入り玄米ご飯100g', 3, ['fiber','magnesium'])" class="text-xs px-3 py-1 rounded-full border border-sage-200 bg-sage-50 text-sage-700 hover:bg-sage-100">雑穀入り玄米ご飯100g</button>
-        <button type="button" onclick="applyMealPreset('納豆1パック', 8, ['protein','isoflavone','fermented'])" class="text-xs px-3 py-1 rounded-full border border-warmgray-200 bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">納豆1パック</button>
+        <button type="button" onclick="applyMealPreset('納豆1パック', 8, ['protein','isoflavone','vitaminK','fermented'])" class="text-xs px-3 py-1 rounded-full border border-warmgray-200 bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">納豆1パック</button>
         <button type="button" onclick="applyMealPreset('味噌汁', 4, ['isoflavone','fermented'])" class="text-xs px-3 py-1 rounded-full border border-warmgray-200 bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">味噌汁</button>
         <button type="button" onclick="applyMealPreset('手作り豆腐(200g)', 13, ['protein','calcium','isoflavone','magnesium'])" class="text-xs px-3 py-1 rounded-full border border-warmgray-200 bg-warmgray-50 text-warmgray-700 hover:bg-warmgray-100">手作り豆腐(200g)</button>
       </div>
@@ -525,7 +525,6 @@
 
     function showToast(msg) {
       const el = document.getElementById('toast');
-      if (!el) return;
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window.__toastTimer);
@@ -557,14 +556,8 @@
       renderAll();
     }
 
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('open');
-    }
-    function closeModal(id) {
-      const el = document.getElementById(id);
-      if (el) el.classList.remove('open');
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function getTripleStatus(day) {
       const acts = day.activities || [];
@@ -583,7 +576,6 @@
 
     function renderMealNutrientCheckboxes(selectedIds = []) {
       const box = document.getElementById('mealNutrientCheckboxes');
-      if (!box) return;
       box.innerHTML = NUTRIENTS.map(n => {
         const checked = selectedIds.includes(n.id);
         return `<label class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border cursor-pointer ${checked ? 'bg-sage-600 text-white border-sage-600' : 'bg-warmgray-50 text-warmgray-700 border-warmgray-200'}">
@@ -652,9 +644,7 @@
     function autoDetectNutrients() {
       const txt = document.getElementById('mealNameInput').value || '';
       const detected = NUTRIENTS.filter(n => n.keywords.some(k => txt.includes(k))).map(n => n.id);
-      const manualChecked = Array.from(document.querySelectorAll('input[name="mealNutri"]:checked')).map(el => el.value);
-      const merged = Array.from(new Set([...manualChecked, ...detected]));
-      renderMealNutrientCheckboxes(merged);
+      renderMealNutrientCheckboxes(detected);
       document.getElementById('autoDetectHint').textContent = detected.length ? `${detected.length}件自動選択` : '自動判定待機中';
     }
 
@@ -788,7 +778,6 @@
     function renderFoodLookup() {
       const q = (document.getElementById('foodLookupInput').value || '').trim();
       const out = document.getElementById('foodLookupResult');
-      if (!out) return;
       if (!q) {
         out.textContent = '気になる食材を入力すると、含まれる栄養素の目安を表示します。';
         return;
@@ -846,7 +835,7 @@
         const nutSet = getDayNutrients(day);
         const missingStars = NUTRIENTS.filter(n => n.star && !nutSet.has(n.id)).map(n => n.label);
         if (prompt.includes('★栄養')) {
-          reply = missingStars.length ? `今日の不足★栄養は「${missingStars.slice(0, 3).join('・')}」あたりです。納豆や鮭、あおさ汁をひと品足してみてくださいね。` : '★栄養すべて点灯しています！素晴らしいです。';
+          reply = missingStars.length ? `今日の不足★栄養は「${missingStars.slice(0, 3).join('・')}」あたりです。納豆や鮭、あおさ汁をひと品足してみてくださいね。` : '★8栄養すべて点灯しています！素晴らしいです。';
         } else {
           reply = `「${prompt}」ですね。無理のないペースで、温かい飲み物や呼吸からととのえていきましょう。`;
         }
@@ -858,7 +847,6 @@
 
     function renderCoach() {
       const box = document.getElementById('coachMessages');
-      if (!box) return;
       if (!state.coachHistory.length) {
         box.innerHTML = '<div class="text-xs text-warmgray-500">まだ相談履歴はありません。上のボタンか入力欄から話しかけてみてください。</div>';
         return;
@@ -920,10 +908,8 @@
     }
 
     function updateSyncDot() {
-      const dot = document.getElementById('syncDot');
-      if (!dot) return;
       const hasUrl = Boolean(localStorage.getItem(GAS_URL_KEY));
-      dot.className = hasUrl ? 'w-2 h-2 rounded-full bg-sage-600' : 'w-2 h-2 rounded-full bg-warmgray-300';
+      document.getElementById('syncDot').className = hasUrl ? 'w-2 h-2 rounded-full bg-sage-600' : 'w-2 h-2 rounded-full bg-warmgray-300';
     }
 
     function shiftCalendarMonth(delta) {
@@ -934,8 +920,7 @@
     function renderCalendar() {
       const y = calCursor.getFullYear();
       const m = calCursor.getMonth();
-      const titleEl = document.getElementById('calMonthTitle');
-      if (titleEl) titleEl.textContent = `${y}年${m + 1}月`;
+      document.getElementById('calMonthTitle').textContent = `${y}年${m + 1}月`;
       const firstDay = new Date(y, m, 1);
       const offset = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -954,51 +939,40 @@
           </button>
         `);
       }
-      const gridEl = document.getElementById('calendarGrid');
-      if (gridEl) gridEl.innerHTML = cells.join('');
+      document.getElementById('calendarGrid').innerHTML = cells.join('');
     }
 
     function showNutrientGuide(id) {
       const n = NUTRIENTS.find(item => item.id === id);
       if (!n) return;
       const box = document.getElementById('nutrientGuideBox');
-      if (!box) return;
       box.classList.remove('hidden');
       box.innerHTML = `<strong class="text-sage-700">${n.star ? '★' : ''}${n.label}：</strong>${n.guide}`;
     }
 
     function renderAll() {
-      const dateEl = document.getElementById('datePicker');
-      if (dateEl) dateEl.value = currentDate;
+      document.getElementById('datePicker').value = currentDate;
       const day = getDay(currentDate);
 
       const protein = (day.meals || []).reduce((s, m) => s + (Number(m.protein) || 0), 0);
-      const proteinValEl = document.getElementById('todayProteinVal');
-      if (proteinValEl) proteinValEl.textContent = `${protein}g`;
-      const proteinBarEl = document.getElementById('todayProteinBar');
-      if (proteinBarEl) proteinBarEl.style.width = `${Math.min(100, (protein / 50) * 100)}%`;
+      document.getElementById('todayProteinVal').textContent = `${protein}g`;
+      document.getElementById('todayProteinBar').style.width = `${Math.min(100, (protein / 50) * 100)}%`;
 
       const nutSet = getDayNutrients(day);
-      const starNutrients = NUTRIENTS.filter(n => n.star);
-      const starTotal = starNutrients.length || 1;
-      const starCount = starNutrients.filter(n => nutSet.has(n.id)).length;
-      const starBadgeEl = document.getElementById('todayStarBadge');
-      if (starBadgeEl) starBadgeEl.textContent = `★ ${starCount}/${starTotal} 点灯`;
-      const missingStars = starNutrients.filter(n => !nutSet.has(n.id));
-      const missingHintEl = document.getElementById('todayMissingHint');
-      if (missingHintEl) {
-        missingHintEl.textContent = day.meals.length
-          ? (missingStars.length ? `不足★：${missingStars.slice(0, 3).map(n => n.label).join('・')}` : `★${starTotal}すべて点灯！`)
-          : '不足★：記録するとヒントが出ます';
-      }
+      const starCount = NUTRIENTS.filter(n => n.star && nutSet.has(n.id)).length;
+      document.getElementById('todayStarBadge').textContent = `★ ${starCount}/8 点灯`;
+      const missingStars = NUTRIENTS.filter(n => n.star && !nutSet.has(n.id));
+      document.getElementById('todayMissingHint').textContent = day.meals.length
+        ? (missingStars.length ? `不足★：${missingStars.slice(0, 3).map(n => n.label).join('・')}` : '★8すべて点灯！')
+        : '不足★：記録するとヒントが出ます';
 
       const mealRingEl = document.getElementById('todayMealRing');
       if (mealRingEl) {
         const r = 22;
         const c = 2 * Math.PI * r;
-        const pct = starCount / starTotal;
+        const pct = starCount / 8;
         const dash = (c * pct).toFixed(2);
-        const mealDone = starCount === starTotal;
+        const mealDone = starCount === 8;
         const strokeColor = mealDone ? '#f97316' : '#537356';
         mealRingEl.innerHTML = `
           <svg viewBox="0 0 56 56" class="w-14 h-14">
@@ -1008,21 +982,17 @@
             </g>
             ${mealDone
               ? `<text x="28" y="33" text-anchor="middle" font-size="13">👍✨</text>`
-              : `<text x="28" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#537356">${starCount}/${starTotal}</text>`}
+              : `<text x="28" y="32" text-anchor="middle" font-size="11" font-weight="700" fill="#537356">${starCount}/8</text>`}
           </svg>
         `;
       }
 
-      const nutriSummaryEl = document.getElementById('todayNutriSummary');
-      if (nutriSummaryEl) nutriSummaryEl.textContent = `${nutSet.size} / ${NUTRIENTS.length} 点灯`;
+      document.getElementById('todayNutriSummary').textContent = `${nutSet.size} / ${NUTRIENTS.length} 点灯`;
       const sortedNutrients = [...NUTRIENTS].sort((a, b) => (b.star ? 1 : 0) - (a.star ? 1 : 0));
-      const chipsEl = document.getElementById('todayNutrientChips');
-      if (chipsEl) {
-        chipsEl.innerHTML = sortedNutrients.map(n => {
-          const on = nutSet.has(n.id);
-          return `<button type="button" onclick="showNutrientGuide('${n.id}')" class="text-xs px-2.5 py-1 rounded-full border transition ${on ? 'bg-sage-600 text-white border-sage-600 font-medium' : 'bg-warmgray-50 text-warmgray-600 border-warmgray-200 hover:bg-warmgray-100'}">${n.star ? '★' : ''}${n.label}</button>`;
-        }).join('');
-      }
+      document.getElementById('todayNutrientChips').innerHTML = sortedNutrients.map(n => {
+        const on = nutSet.has(n.id);
+        return `<button type="button" onclick="showNutrientGuide('${n.id}')" class="text-xs px-2.5 py-1 rounded-full border transition ${on ? 'bg-sage-600 text-white border-sage-600 font-medium' : 'bg-warmgray-50 text-warmgray-600 border-warmgray-200 hover:bg-warmgray-100'}">${n.star ? '★' : ''}${n.label}</button>`;
+      }).join('');
 
       const triple = getTripleStatus(day);
       const ringEl = document.getElementById('todayTripleRing');
@@ -1052,18 +1022,16 @@
       }
       const yogaBadge = document.getElementById('todayYogaBadge');
       const tabBadge = document.getElementById('activityTripleBadge');
-      if (yogaBadge && tabBadge) {
-        if (triple.count === 3) {
-          yogaBadge.textContent = '3/3 complete ! ✨';
-          yogaBadge.className = 'text-[10px] sm:text-[11px] font-bold text-white bg-sage-600 border border-sage-600 px-2 py-0.5 rounded-full';
-          tabBadge.textContent = '3/3 complete ! ✨';
-          tabBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-sage-600 text-white';
-        } else {
-          yogaBadge.textContent = `${triple.count} / 3`;
-          yogaBadge.className = 'text-[10px] sm:text-[11px] text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full font-medium';
-          tabBadge.textContent = `${triple.count} / 3`;
-          tabBadge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200';
-        }
+      if (triple.count === 3) {
+        yogaBadge.textContent = '3/3 complete ! ✨';
+        yogaBadge.className = 'text-[10px] sm:text-[11px] font-bold text-white bg-sage-600 border border-sage-600 px-2 py-0.5 rounded-full';
+        tabBadge.textContent = '3/3 complete ! ✨';
+        tabBadge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-sage-600 text-white';
+      } else {
+        yogaBadge.textContent = `${triple.count} / 3`;
+        yogaBadge.className = 'text-[10px] sm:text-[11px] text-sage-700 bg-sage-50 border border-sage-200 px-2 py-0.5 rounded-full font-medium';
+        tabBadge.textContent = `${triple.count} / 3`;
+        tabBadge.className = 'text-xs font-medium px-3 py-1 rounded-full bg-sage-50 text-sage-700 border border-sage-200';
       }
 
       const setChip = (id, done, label) => {
@@ -1108,40 +1076,32 @@
           </div>
         `);
       }
-      const weeklySummaryEl = document.getElementById('weeklyTripleSummary');
-      if (weeklySummaryEl) weeklySummaryEl.textContent = `${weekDoneDays} / 7日`;
-      const weeklyGridEl = document.getElementById('weeklyTripleGrid');
-      if (weeklyGridEl) weeklyGridEl.innerHTML = weekGrid.join('');
+      document.getElementById('weeklyTripleSummary').textContent = `${weekDoneDays} / 7日`;
+      document.getElementById('weeklyTripleGrid').innerHTML = weekGrid.join('');
 
-      const mealListEl = document.getElementById('mealList');
-      if (mealListEl) {
-        mealListEl.innerHTML = day.meals.length
-          ? day.meals.map(m => `
-              <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-warmgray-50 border border-warmgray-200">
-                <div>
-                  <div class="text-xs font-bold text-warmgray-800">[${m.slot}] ${m.name}</div>
-                  <div class="text-[11px] text-warmgray-500">たんぱく質 ${m.protein}g</div>
-                </div>
-                <button type="button" onclick="deleteMeal('${m.id}')" class="text-xs text-warmgray-400 hover:text-red-600">削除</button>
+      document.getElementById('mealList').innerHTML = day.meals.length
+        ? day.meals.map(m => `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-warmgray-50 border border-warmgray-200">
+              <div>
+                <div class="text-xs font-bold text-warmgray-800">[${m.slot}] ${m.name}</div>
+                <div class="text-[11px] text-warmgray-500">たんぱく質 ${m.protein}g</div>
               </div>
-            `).join('')
-          : '<div class="text-xs text-warmgray-500">まだ食事の記録がありません。</div>';
-      }
+              <button type="button" onclick="deleteMeal('${m.id}')" class="text-xs text-warmgray-400 hover:text-red-600">削除</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-warmgray-500">まだ食事の記録がありません。</div>';
 
-      const activityListEl = document.getElementById('activityList');
-      if (activityListEl) {
-        activityListEl.innerHTML = day.activities.length
-          ? day.activities.map(a => `
-              <button type="button" onclick="openHabitModalById('${a.id}')" class="w-full text-left flex items-center justify-between gap-2 p-3 rounded-xl bg-warmgray-50 border border-warmgray-200 hover:bg-warmgray-100">
-                <div>
-                  <div class="text-xs font-bold text-warmgray-800">✓ ${a.type} ${a.time ? `<span class="text-warmgray-500 font-normal">・${a.time}</span>` : ''}</div>
-                  <div class="text-[11px] text-warmgray-600 mt-0.5">${a.memo || 'メモなし（タップで編集）'}</div>
-                </div>
-                <span class="text-xs text-sage-700">編集</span>
-              </button>
-            `).join('')
-          : '<div class="text-xs text-warmgray-500">まだ記録がありません。上のボタンから追加できます。</div>';
-      }
+      document.getElementById('activityList').innerHTML = day.activities.length
+        ? day.activities.map(a => `
+            <button type="button" onclick="openHabitModalById('${a.id}')" class="w-full text-left flex items-center justify-between gap-2 p-3 rounded-xl bg-warmgray-50 border border-warmgray-200 hover:bg-warmgray-100">
+              <div>
+                <div class="text-xs font-bold text-warmgray-800">✓ ${a.type} ${a.time ? `<span class="text-warmgray-500 font-normal">・${a.time}</span>` : ''}</div>
+                <div class="text-[11px] text-warmgray-600 mt-0.5">${a.memo || 'メモなし（タップで編集）'}</div>
+              </div>
+              <span class="text-xs text-sage-700">編集</span>
+            </button>
+          `).join('')
+        : '<div class="text-xs text-warmgray-500">まだ記録がありません。上のボタンから追加できます。</div>';
 
       const body = day.body;
       const prevDate = todayKey(new Date(cy, cm - 1, cd - 1));
