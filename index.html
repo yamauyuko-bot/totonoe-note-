@@ -159,7 +159,7 @@
             <h2 class="text-sm font-bold text-warmgray-800">今日の栄養タグ</h2>
             <p class="text-xs text-warmgray-500">★8項目を優先表示しています。タップで効果・食材ガイドを表示します。</p>
           </div>
-          <span id="todayNutriSummary" class="text-xs font-medium text-sage-700">0 / 11 点灯</span>
+          <span id="todayNutriSummary" class="text-xs font-medium text-sage-700">0 / 12 点灯</span>
         </div>
         <div id="todayNutrientChips" class="flex flex-wrap gap-2"></div>
         <div id="nutrientGuideBox" class="hidden p-3 rounded-xl bg-sage-50 border border-sage-200 text-xs text-warmgray-700"></div>
@@ -644,7 +644,9 @@
     function autoDetectNutrients() {
       const txt = document.getElementById('mealNameInput').value || '';
       const detected = NUTRIENTS.filter(n => n.keywords.some(k => txt.includes(k))).map(n => n.id);
-      renderMealNutrientCheckboxes(detected);
+      const manualChecked = Array.from(document.querySelectorAll('input[name="mealNutri"]:checked')).map(el => el.value);
+      const merged = Array.from(new Set([...manualChecked, ...detected]));
+      renderMealNutrientCheckboxes(merged);
       document.getElementById('autoDetectHint').textContent = detected.length ? `${detected.length}件自動選択` : '自動判定待機中';
     }
 
@@ -960,7 +962,7 @@
 
       const nutSet = getDayNutrients(day);
       const starCount = NUTRIENTS.filter(n => n.star && nutSet.has(n.id)).length;
-      document.getElementById('todayStarBadge').textContent = `★ ${starCount}/8 点灯`;
+      document.getElementById('todayStarBadge').textContent = `★ ${starCount}/7 点灯`;
       const missingStars = NUTRIENTS.filter(n => n.star && !nutSet.has(n.id));
       document.getElementById('todayMissingHint').textContent = day.meals.length
         ? (missingStars.length ? `不足★：${missingStars.slice(0, 3).map(n => n.label).join('・')}` : '★8すべて点灯！')
