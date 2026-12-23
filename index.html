@@ -60,16 +60,18 @@
         <img src="logo.png" alt="日々のととのえノート ロゴ" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%234e755a%22/%3E%3Ctext x=%2232%22 y=%2242%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2228%22 font-family=%22sans-serif%22%3E%E6%95%B4%3C/text%3E%3C/svg%3E';" class="w-8 h-8 rounded-xl object-cover shadow-sm shrink-0" />
         <div>
           <h1 class="text-sm sm:text-base font-bold text-warmgray-800 leading-tight">日々のととのえノート</h1>
-          <p class="text-[10px] sm:text-xs text-warmgray-500 leading-tight">ヨガ・瞑想・食事・からだをやさしく記録</p>
         </div>
       </div>
 
       <!-- 日付切り替え -->
-      <div class="flex items-center gap-1 bg-white border border-warmgray-200 rounded-xl px-1.5 py-1">
-        <button type="button" onclick="shiftDate(-1)" class="px-2 py-1 text-xs rounded-lg hover:bg-warmgray-100 text-warmgray-600" aria-label="前の日">‹</button>
-        <input id="datePicker" type="date" onchange="onDatePickerChange(this.value)" class="text-xs sm:text-sm font-medium text-warmgray-800 bg-transparent focus:outline-none cursor-pointer" />
-        <button type="button" onclick="shiftDate(1)" class="px-2 py-1 text-xs rounded-lg hover:bg-warmgray-100 text-warmgray-600" aria-label="次の日">›</button>
-        <button type="button" onclick="goToday()" class="ml-1 px-2 py-1 text-[11px] rounded-lg bg-sage-50 text-sage-700 hover:bg-sage-100 font-medium">今日</button>
+      <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1 bg-white border border-warmgray-200 rounded-xl px-1.5 py-1">
+          <button type="button" onclick="shiftDate(-1)" class="px-2 py-1 text-xs rounded-lg hover:bg-warmgray-100 text-warmgray-600" aria-label="前の日">‹</button>
+          <input id="datePicker" type="date" onchange="onDatePickerChange(this.value)" class="text-xs sm:text-sm font-medium text-warmgray-800 bg-transparent focus:outline-none cursor-pointer" />
+          <button type="button" onclick="shiftDate(1)" class="px-2 py-1 text-xs rounded-lg hover:bg-warmgray-100 text-warmgray-600" aria-label="次の日">›</button>
+          <button type="button" onclick="goToday()" class="ml-1 px-2 py-1 text-[11px] rounded-lg bg-sage-50 text-sage-700 hover:bg-sage-100 font-medium">今日</button>
+        </div>
+        <button type="button" onclick="openSyncModal()" id="syncStatusBtn" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-white border border-warmgray-200 text-warmgray-700 hover:bg-warmgray-100 whitespace-nowrap">☁️ 同期・保存</button>
       </div>
     </div>
 
@@ -441,8 +443,35 @@
   <!-- トースト通知 -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-xl bg-warmgray-800 text-white text-xs shadow-lg"></div>
 
+  <!-- ==================== クラウド同期モーダル ==================== -->
+  <div id="syncModal" class="modal-backdrop fixed inset-0 z-50 bg-black/40 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-warmgray-800">クラウド同期・保存（GAS）</h3>
+        <button type="button" onclick="closeModal('syncModal')" class="text-warmgray-400 hover:text-warmgray-700 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-warmgray-500 leading-relaxed">
+        Google Apps Script の WebアプリURLを設定すると、スプレッドシートへの保存・読み込みや、AI相談のGemini連携に使えます。
+      </p>
+      <div>
+        <label for="gasUrlInput" class="block text-xs font-medium text-warmgray-600 mb-1">GAS Webアプリ URL</label>
+        <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sage-500" />
+      </div>
+      <div id="syncLastInfo" class="text-[11px] text-warmgray-500 bg-warmgray-50 rounded-xl px-3 py-2 border border-warmgray-100">
+        未同期（ブラウザ内のみ保存中）
+      </div>
+      <div class="flex flex-wrap gap-2 justify-end pt-2 border-t border-warmgray-100">
+        <button type="button" onclick="saveGasUrl()" class="px-3.5 py-2 rounded-xl border border-warmgray-200 text-xs font-medium text-warmgray-700 hover:bg-warmgray-50">URLを保存</button>
+        <button type="button" onclick="pullFromCloud()" class="px-3.5 py-2 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 text-xs font-medium hover:bg-sage-100">最新を読み込み</button>
+        <button type="button" onclick="pushToCloud()" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-medium hover:bg-sage-700">今すぐ保存</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'totonoe_note_v2';
+    const GAS_URL_KEY = 'totonoe_gas_url_v1';
+    const SYNC_META_KEY = 'totonoe_sync_meta_v1';
 
     // ★優先8項目を先頭に配置（水分・白湯を削除し、抗酸化・ビタミンKを追加）
     const NUTRIENTS = [
@@ -558,6 +587,104 @@
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getGasUrl() {
+      return (localStorage.getItem(GAS_URL_KEY) || '').trim();
+    }
+
+    function updateSyncStatusUI() {
+      const btn = document.getElementById('syncStatusBtn');
+      const info = document.getElementById('syncLastInfo');
+      const url = getGasUrl();
+      const meta = localStorage.getItem(SYNC_META_KEY);
+      if (btn) {
+        btn.textContent = url ? '☁️ 同期・保存済' : '☁️ 同期・保存';
+        btn.className = url
+          ? 'px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-sage-50 border border-sage-200 text-sage-700 hover:bg-sage-100 whitespace-nowrap'
+          : 'px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-medium bg-white border border-warmgray-200 text-warmgray-700 hover:bg-warmgray-100 whitespace-nowrap';
+      }
+      if (info) {
+        if (!url) {
+          info.textContent = '未同期（ブラウザ内のみ保存中）';
+        } else if (meta) {
+          info.textContent = `接続済み ・ 最終同期：${meta}`;
+        } else {
+          info.textContent = 'URL設定済み（まだ同期していません）';
+        }
+      }
+    }
+
+    function openSyncModal() {
+      const input = document.getElementById('gasUrlInput');
+      if (input) input.value = getGasUrl();
+      updateSyncStatusUI();
+      document.getElementById('syncModal').classList.add('open');
+    }
+
+    function saveGasUrl() {
+      const input = document.getElementById('gasUrlInput');
+      const url = (input ? input.value : '').trim();
+      if (url && !/^https:\/\/script\.google\.com\/macros\/s\//.test(url)) {
+        showToast('GASのWebアプリURL（https://script.google.com/macros/s/...）を確認してください');
+        return;
+      }
+      localStorage.setItem(GAS_URL_KEY, url);
+      updateSyncStatusUI();
+      showToast(url ? '同期URLを保存しました' : '同期URLを解除しました');
+    }
+
+    async function pushToCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        showToast('先にGAS WebアプリURLを保存してください');
+        return;
+      }
+      try {
+        showToast('クラウドへ保存中...');
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(state)
+        });
+        const now = new Date().toLocaleString('ja-JP');
+        localStorage.setItem(SYNC_META_KEY, now);
+        updateSyncStatusUI();
+        showToast('クラウドへ保存しました');
+      } catch (e) {
+        showToast('保存に失敗しました。URLや公開設定を確認してください');
+      }
+    }
+
+    async function pullFromCloud() {
+      const url = getGasUrl();
+      if (!url) {
+        showToast('先にGAS WebアプリURLを保存してください');
+        return;
+      }
+      try {
+        showToast('最新データを読み込み中...');
+        const res = await fetch(url, { method: 'GET' });
+        const payload = await res.json();
+        if (payload && typeof payload === 'object' && payload.days) {
+          state = {
+            days: payload.days || {},
+            learnedFoods: payload.learnedFoods || {},
+            coachMessages: Array.isArray(payload.coachMessages) ? payload.coachMessages : state.coachMessages
+          };
+          saveState();
+          const now = new Date().toLocaleString('ja-JP');
+          localStorage.setItem(SYNC_META_KEY, now);
+          updateSyncStatusUI();
+          renderAll();
+          showToast('クラウドから読み込みました');
+        } else {
+          showToast('読み込めるデータが見つかりませんでした');
+        }
+      } catch (e) {
+        showToast('読み込みに失敗しました。デプロイ設定を確認してください');
+      }
     }
 
     function getDay(dateStr) {
@@ -827,43 +954,67 @@
       const day = getDay(currentDate);
       const taken = new Set(day.meals.flatMap(m => m.nutrients || []));
       const missingPriority = NUTRIENTS.filter(n => n.priority && !taken.has(n.id)).map(n => n.label);
-
       if (p.includes('ビタミンK') || p.includes('抗酸化')) {
-        return 'ビタミンK（★）はカルシウムを骨にしっかり定着させる大切な栄養素で、納豆・小松菜・ほうれん草・海藻などに豊富です。抗酸化はエイジングケアや疲労回復を支え、トマト・ブロッコリー・黒米・鮭・ごまなどから手軽にとれますよ。';
+        return 'ビタミンKは納豆や小松菜・わかめなどに多く、カルシウムを骨に定着させるのを助けます。抗酸化はトマト・ブロッコリー・ごま・緑茶などがおすすめです。';
       }
-      if (p.includes('夜ごはん') || p.includes('食べ')) {
-        const lack = missingPriority.slice(0, 3).join('・');
-        return lack
-          ? `今日はまだ「${lack}」あたりが控えめですね。焼き鮭＋小松菜のおひたしや、納豆・豆腐のお味噌汁などを組み合わせると、やさしくバランスが整いますよ。`
-          : '今日は★優先の栄養素がバッチリ整っています！夜は消化にやさしい温かいスープや蒸し野菜などで心地よく締めくくりましょう。';
+      if (p.includes('夜ごはん') || p.includes('足りない')) {
+        const hint = missingPriority.slice(0, 3).join('・') || 'たんぱく質';
+        return `今日は${hint}を意識するとバランスが整いやすいです。焼き魚や豆腐・味噌汁に、青菜やきのこを添えてみてくださいね。`;
       }
-      if (p.includes('振り返り') || p.includes('今日')) {
-        const actMins = day.activities.reduce((s, a) => s + (a.duration || 0), 0);
-        const protein = day.meals.reduce((s, m) => s + (m.protein || 0), 0);
-        return `今日の記録は、食事${day.meals.length}件（たんぱく質 約${protein}g）、ヨガ・運動${actMins}分です。${missingPriority.length ? `残りの意識ポイントは「${missingPriority.slice(0, 2).join('・')}」です。` : '★栄養素がすべてそろっていて素敵です！'}無理のないペースでいきましょう。`;
-      }
-      return 'お話しありがとうございます。今日もできることから一つずつ整えていきましょうね。気になる栄養素や食材があればいつでも聞いてください。';
-    }
-
-    function sendQuickCoach(text) {
-      const input = document.getElementById('coachInput');
-      if (input) input.value = text;
-      pushCoachExchange(text);
+      const actMins = day.activities.reduce((s, a) => s + (a.duration || 0), 0);
+      return `今日の記録は食事${day.meals.length}件、ヨガ・運動${actMins}分です。無理のないペースで大丈夫ですよ。`;
     }
 
     function handleCoachSubmit(e) {
       e.preventDefault();
       const input = document.getElementById('coachInput');
-      const text = input.value.trim();
+      const text = (input ? input.value : '').trim();
       if (!text) return;
       input.value = '';
       pushCoachExchange(text);
     }
 
-    function pushCoachExchange(text) {
-      const reply = buildCoachReply(text);
-      state.coachMessages.push({ role: 'user', text, time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) });
-      state.coachMessages.push({ role: 'ai', text: reply, time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' }) });
+    function sendQuickCoach(text) {
+      pushCoachExchange(text);
+    }
+
+    async function pushCoachExchange(text) {
+      const nowTime = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
+      state.coachMessages.push({ role: 'user', text, time: nowTime });
+      saveState();
+      renderCoach();
+
+      let reply = buildCoachReply(text);
+      const url = getGasUrl();
+      if (url) {
+        try {
+          const day = getDay(currentDate);
+          const contextText = JSON.stringify({
+            date: currentDate,
+            meals: day.meals,
+            activities: day.activities,
+            body: day.body,
+            diary: day.diary
+          });
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'askCoach', prompt: text, context: contextText })
+          });
+          const data = await res.json();
+          if (data && data.ok && data.reply) {
+            reply = data.reply;
+          }
+        } catch (e) {
+          // CORSや通信エラー時はローカルのやさしい返答へフォールバック
+        }
+      }
+
+      state.coachMessages.push({
+        role: 'ai',
+        text: reply,
+        time: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
+      });
       saveState();
       renderCoach();
     }
@@ -1008,6 +1159,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      updateSyncStatusUI();
       renderAll();
       renderCalendar();
     });
