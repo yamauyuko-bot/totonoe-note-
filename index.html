@@ -57,7 +57,7 @@
   <header class="sticky top-0 z-30 bg-warmgray-50/95 backdrop-blur border-b border-warmgray-200">
     <div class="max-w-5xl mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="w-8 h-8 rounded-xl bg-sage-600 text-white flex items-center justify-center text-sm font-bold shadow-sm">整</span>
+        <img src="logo.png" alt="日々のととのえノート ロゴ" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%234e755a%22/%3E%3Ctext x=%2232%22 y=%2242%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2228%22 font-family=%22sans-serif%22%3E%E6%95%B4%3C/text%3E%3C/svg%3E';" class="w-8 h-8 rounded-xl object-cover shadow-sm shrink-0" />
         <div>
           <h1 class="text-sm sm:text-base font-bold text-warmgray-800 leading-tight">日々のととのえノート</h1>
           <p class="text-[10px] sm:text-xs text-warmgray-500 leading-tight">ヨガ・瞑想・食事・からだをやさしく記録</p>
@@ -78,7 +78,7 @@
       <button type="button" data-tab="today" onclick="switchTab('today')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-sage-600 text-white">今日</button>
       <button type="button" data-tab="meals" onclick="switchTab('meals')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">食事・栄養</button>
       <button type="button" data-tab="activity" onclick="switchTab('activity')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">ヨガ・運動</button>
-      <button type="button" data-tab="body" onclick="switchTab('body')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">からだ</button>
+      <button type="button" data-tab="body" onclick="switchTab('body')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">体重・体調</button>
       <button type="button" data-tab="coach" onclick="switchTab('coach')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">AI相談</button>
       <button type="button" data-tab="week" onclick="switchTab('week')" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap bg-white text-warmgray-700 border border-warmgray-200 hover:bg-warmgray-100">カレンダー</button>
     </nav>
@@ -225,10 +225,10 @@
       </div>
     </section>
 
-    <!-- ==================== 4. からだ ==================== -->
+    <!-- ==================== 4. 体重・体調 ==================== -->
     <section id="panel-body" class="tab-panel space-y-4">
       <form onsubmit="saveBodyRecord(event)" class="bg-white rounded-2xl border border-warmgray-200 p-4 sm:p-5 shadow-sm space-y-4">
-        <h2 class="text-base font-bold text-warmgray-800">からだ（体重・体調）を記録</h2>
+        <h2 class="text-base font-bold text-warmgray-800">体重・体調を記録</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="bodyWeightInput" class="block text-xs font-medium text-warmgray-600 mb-1">体重 (kg)</label>
