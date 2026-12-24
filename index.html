@@ -364,7 +364,7 @@
         <label class="block text-xs text-warmgray-600 mb-1">Google Apps Script Webアプリ URL</label>
         <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-warmgray-200 px-3 py-2 text-xs" />
       </div>
-      <div id="syncStatusText" class="text-xs text-warmgray-500">ローカル保存（localStorage）が有効です。</div>
+      <div id="syncStatusText" class="text-xs text-warmgray-500">クラウドURL未設定</div>
       <div class="flex flex-wrap gap-2 justify-end pt-2">
         <button type="button" onclick="saveGasUrl()" class="px-3 py-2 rounded-xl bg-warmgray-100 text-xs font-medium">URL保存</button>
         <button type="button" onclick="pullFromCloud()" class="px-3 py-2 rounded-xl bg-sage-50 text-sage-700 border border-sage-200 text-xs font-medium">読み込む</button>
@@ -1027,7 +1027,7 @@
       const dot = document.getElementById('syncDot');
       const status = document.getElementById('syncStatusText');
       if (dot) dot.className = `w-2 h-2 rounded-full ${url ? 'bg-emerald-500' : 'bg-warmgray-300'}`;
-      if (status) status.textContent = url ? 'クラウドURL設定済み（ローカル保存も有効）' : 'ローカル保存（localStorage）が有効です。';
+      if (status) status.textContent = url ? 'クラウドURL設定済み' : 'クラウドURL未設定';
     }
 
     async function pullFromCloud() {
