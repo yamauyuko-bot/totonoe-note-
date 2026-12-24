@@ -656,16 +656,27 @@
     function applyMealPreset(name, protein, nutrientIds) {
       const nameEl = document.getElementById('mealNameInput');
       const protEl = document.getElementById('mealProteinInput');
-      if (nameEl) nameEl.value = name;
+      if (nameEl) {
+        const current = (nameEl.value || '').trim();
+        // すでに同じメニュー名が書かれていなければ、既存の文章を消さずに追記する
+        if (!current) {
+          nameEl.value = name;
+        } else if (!current.split(/[、,・\n]/).map((s) => s.trim()).includes(name)) {
+          nameEl.value = `${current}、${name}`;
+        }
+      }
       if (protEl) {
+        const currentProtein = Number(protEl.value) || 0;
+        const nextTotal = currentProtein + (Number(protein) || 0);
         const opts = Array.from(protEl.options).map((o) => Number(o.value));
-        const nearest = opts.reduce((a, b) => (Math.abs(b - protein) < Math.abs(a - protein) ? b : a));
+        const nearest = opts.reduce((a, b) => (Math.abs(b - nextTotal) < Math.abs(a - nextTotal) ? b : a));
         protEl.value = String(nearest);
       }
-      selectedMealNutrients = new Set(Array.isArray(nutrientIds) ? nutrientIds : []);
+      // 既存の選択タグを維持しつつ、プリセットの栄養タグを合算する
+      (Array.isArray(nutrientIds) ? nutrientIds : []).forEach((id) => selectedMealNutrients.add(id));
       renderMealNutrientCheckboxes();
       const hintEl = document.getElementById('autoDetectHint');
-      if (hintEl) hintEl.textContent = 'プリセット反映済';
+      if (hintEl) hintEl.textContent = 'プリセット追記済';
     }
 
     function renderMealNutrientCheckboxes() {
