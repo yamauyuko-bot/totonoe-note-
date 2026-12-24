@@ -273,6 +273,7 @@
           <input id="coachInput" type="text" placeholder="今日の食事やヨガについてひとこと..." class="flex-1 rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-medium">送信</button>
         </form>
+        <div id="coachMessages" class="space-y-2 max-h-80 overflow-y-auto p-3 rounded-xl bg-warmgray-50 border border-warmgray-100 text-xs"></div>
       </div>
     </section>
 
@@ -876,10 +877,11 @@
         box.innerHTML = '<div class="text-warmgray-400">まだ相談履歴はありません。</div>';
         return;
       }
-      box.innerHTML = state.coachHistory.map((m) =>
+      const reversed = state.coachHistory.slice().reverse();
+      box.innerHTML = reversed.map((m) =>
         `<div class="p-2.5 rounded-xl ${m.role === 'user' ? 'bg-sage-50 text-sage-800 ml-6' : 'bg-white border border-warmgray-200 text-warmgray-700 mr-6'}">${m.text}</div>`
       ).join('');
-      box.scrollTop = box.scrollHeight;
+      box.scrollTop = 0;
     }
 
     function shiftMonth(delta) {
