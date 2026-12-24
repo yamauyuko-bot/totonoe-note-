@@ -451,6 +451,7 @@
     let state = loadState();
     let currentDate = todayKey();
     let selectedMealNutrients = new Set();
+    let editingMealId = null;
     let editingHabitKey = null;
 
     function saveState() {
@@ -607,6 +608,7 @@
     }
 
     function openMealModal(slot = '朝') {
+      editingMealId = null;
       selectedMealNutrients = new Set();
       const nameEl = document.getElementById('mealNameInput');
       const typeEl = document.getElementById('mealTypeInput');
@@ -621,7 +623,31 @@
       if (modal) modal.classList.add('open');
     }
 
+    function editMealRecord(id) {
+      const day = getDay(currentDate);
+      const meal = day.meals.find((m) => m.id === id);
+      if (!meal) return;
+      editingMealId = id;
+      selectedMealNutrients = new Set(Array.isArray(meal.nutrients) ? meal.nutrients : []);
+      const nameEl = document.getElementById('mealNameInput');
+      const typeEl = document.getElementById('mealTypeInput');
+      const protEl = document.getElementById('mealProteinInput');
+      const hintEl = document.getElementById('autoDetectHint');
+      if (nameEl) nameEl.value = meal.name || '';
+      if (typeEl) typeEl.value = meal.type || '朝';
+      if (protEl) {
+        const opts = Array.from(protEl.options).map((o) => Number(o.value));
+        const nearest = opts.reduce((a, b) => (Math.abs(b - (Number(meal.protein) || 0)) < Math.abs(a - (Number(meal.protein) || 0)) ? b : a));
+        protEl.value = String(nearest);
+      }
+      if (hintEl) hintEl.textContent = '編集中';
+      renderMealNutrientCheckboxes();
+      const modal = document.getElementById('mealModal');
+      if (modal) modal.classList.add('open');
+    }
+
     function closeMealModal() {
+      editingMealId = null;
       const modal = document.getElementById('mealModal');
       if (modal) modal.classList.remove('open');
     }
@@ -688,17 +714,25 @@
     function saveMealRecord(e) {
       e.preventDefault();
       const day = getDay(currentDate);
-      day.meals.push({
-        id: Date.now(),
+      const isEdit = editingMealId !== null;
+      const record = {
+        id: isEdit ? editingMealId : Date.now(),
         name: (document.getElementById('mealNameInput')?.value || '').trim(),
         type: document.getElementById('mealTypeInput')?.value || '朝',
         protein: Number(document.getElementById('mealProteinInput')?.value) || 0,
         nutrients: Array.from(selectedMealNutrients)
-      });
+      };
+      if (isEdit) {
+        const idx = day.meals.findIndex((m) => m.id === editingMealId);
+        if (idx >= 0) day.meals[idx] = record;
+        else day.meals.push(record);
+      } else {
+        day.meals.push(record);
+      }
       saveState();
       closeMealModal();
       renderAll();
-      showToast('食事を記録しました');
+      showToast(isEdit ? '食事を更新しました' : '食事を記録しました');
     }
 
     function deleteMealRecord(id) {
@@ -885,7 +919,10 @@
                 <div class="text-xs font-bold text-warmgray-800">[${m.type}] ${m.name}</div>
                 <div class="text-[11px] text-warmgray-500">たんぱく質 ${m.protein}g${tags ? ` ・ ${tags}` : ''}</div>
               </div>
-              <button type="button" onclick="deleteMealRecord(${m.id})" class="text-xs text-warmgray-400 hover:text-red-600 shrink-0">削除</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="editMealRecord(${m.id})" class="text-xs text-sage-700 hover:text-sage-800 font-medium">編集</button>
+                <button type="button" onclick="deleteMealRecord(${m.id})" class="text-xs text-warmgray-400 hover:text-red-600">削除</button>
+              </div>
             </div>`;
           }).join('')
         : '<div class="text-xs text-warmgray-500">まだ食事の記録がありません。</div>';
@@ -991,48 +1028,6 @@
       const status = document.getElementById('syncStatusText');
       if (dot) dot.className = `w-2 h-2 rounded-full ${url ? 'bg-emerald-500' : 'bg-warmgray-300'}`;
       if (status) status.textContent = url ? 'クラウドURL設定済み（ローカル保存も有効）' : 'ローカル保存（localStorage）が有効です。';
-    }
-
-    function exportBackupJson() {
-      try {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `totonoe-backup-${todayKey()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('バックアップJSONを書き出しました');
-      } catch (e) {
-        showToast('書き出しに失敗しました');
-      }
-    }
-
-    function importBackupJson(event) {
-      const file = event && event.target && event.target.files && event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          if (!parsed || typeof parsed !== 'object' || !parsed.days) {
-            showToast('バックアップ形式が正しくありません');
-            return;
-          }
-          state = {
-            days: { ...(state.days || {}), ...parsed.days },
-            coachHistory: Array.isArray(parsed.coachHistory) ? parsed.coachHistory : (state.coachHistory || []),
-            lastSyncAt: parsed.lastSyncAt || state.lastSyncAt || ''
-          };
-          saveState();
-          renderAll();
-          showToast('バックアップを復元しました');
-        } catch (e) {
-          showToast('JSONの読み込みに失敗しました');
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
     }
 
     async function pullFromCloud() {
