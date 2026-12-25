@@ -212,9 +212,9 @@
           <button type="button" id="yogaTabBtn-stretch" onclick="toggleHabit('stretch')" class="px-3.5 py-2 rounded-xl border border-warmgray-200 text-xs font-medium bg-warmgray-50">○ ストレッチ</button>
         </div>
         <div class="pt-2 border-t border-warmgray-100">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-warmgray-500">直近7日間のととのえリズム</span>
-            <span class="text-[10px] text-warmgray-400">上：ストレッチ / 中：瞑想 / 下：ヨガ</span>
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-2">
+            <span class="text-xs font-medium text-warmgray-500 whitespace-nowrap">直近7日間のととのえリズム</span>
+            <span class="text-[10px] text-warmgray-400 whitespace-nowrap">上：ストレッチ / 中：瞑想 / 下：ヨガ</span>
           </div>
           <div id="yogaWeekStrip" class="grid grid-cols-7 gap-1.5 text-center text-xs"></div>
         </div>
@@ -268,7 +268,6 @@
             <button type="button" onclick="clearCoachHistory()" class="px-2.5 py-1 rounded-full bg-warmgray-100 text-warmgray-500 text-xs">履歴クリア</button>
           </div>
         </div>
-        <div id="coachMessages" class="space-y-2 max-h-80 overflow-y-auto p-3 rounded-xl bg-warmgray-50 border border-warmgray-100 text-xs"></div>
         <form onsubmit="handleCoachSubmit(event)" class="flex gap-2">
           <input id="coachInput" type="text" placeholder="今日の食事やヨガについてひとこと..." class="flex-1 rounded-xl border border-warmgray-200 px-3 py-2 text-sm" />
           <button type="submit" class="px-4 py-2 rounded-xl bg-sage-600 text-white text-xs font-medium">送信</button>
@@ -416,14 +415,14 @@
 
     const NUTRIENTS = [
       { id: 'protein', label: 'たんぱく質', star: true, guide: '筋肉・肌・髪の材料。毎食20g前後を目安に。', keywords: ['豆腐', '納豆', '鮭', '鯖', 'サバ', '鶏', 'ささみ', 'むね肉', 'もも肉', '豆乳', '枝豆', 'しらす', 'サラダチキン', '卵', 'たまご', '玉子', '魚', '肉', '豚', '牛', '厚揚げ', '油揚げ', '高野豆腐', 'ヨーグルト', 'チーズ', 'ツナ', 'えび', 'エビ', 'いか', 'イカ', 'たこ', 'タコ', 'あじ', 'アジ', 'いわし', 'イワシ', 'ぶり', 'ブリ', 'まぐろ', 'マグロ'] },
-      { id: 'calcium', label: 'カルシウム', star: true, guide: '骨と神経の安定に。豆腐・乳製品・小魚・海藻。', keywords: ['豆腐', '牛乳', 'ヨーグルト', 'チーズ', 'しらす', '小松菜', 'あおさ', '厚揚げ', '高野豆腐', 'ちりめん', '桜えび', 'わかめ', 'ひじき', '切り干し大根', 'ごま'] },
-      { id: 'vitaminD', label: 'ビタミンD', star: true, guide: 'カルシウムの吸収をサポート。魚・きのこ。', keywords: ['鮭', '鯖', 'サバ', 'いわし', 'イワシ', 'あじ', 'アジ', 'ぶり', 'ブリ', 'きのこ', 'しいたけ', '椎茸', '舞茸', 'まいたけ', 'しめじ', 'エリンギ', '卵', 'たまご', 'きくらげ'] },
+      { id: 'calcium', label: 'カルシウム', star: true, guide: '骨と神経の安定に。豆腐・乳製品・小魚・海藻。', keywords: ['豆腐', '牛乳', 'ヨーグルト', 'チーズ', 'しらす', '小松菜', 'あおさ', '厚揚げ', '高野豆腐', 'ちりめん', '桜えび', 'わかめ', 'ひじき', '切り干し大根', 'ごま', '水菜', '春菊'] },
+      { id: 'vitaminD', label: 'ビタミンD', star: true, guide: 'カルシウムの吸収をサポート。魚・きのこ。', keywords: ['鮭', '鯖', 'サバ', 'いわし', 'イワシ', 'あじ', 'アジ', 'ぶり', 'ブリ', 'きのこ', 'しいたけ', '椎茸', '舞茸', 'まいたけ', 'しめじ', 'えのき', 'エノキ', 'エリンギ', 'なめこ', '卵', 'たまご', 'きくらげ'] },
       { id: 'zinc', label: '亜鉛', star: true, guide: '味覚・免疫・代謝に。牡蠣・肉・ナッツ・ごま。', keywords: ['牡蠣', 'かき', '牛肉', '豚肉', 'レバー', '卵', 'たまご', 'ナッツ', 'アーモンド', 'くるみ', 'カシューナッツ', 'ごま', '納豆', 'チーズ', '高野豆腐'] },
       { id: 'isoflavone', label: '大豆イソフラボン', star: true, guide: 'ゆらぎ期の味方。豆腐・納豆・豆乳・味噌。', keywords: ['豆腐', '納豆', '豆乳', '味噌', 'みそ', '厚揚げ', '油揚げ', 'きなこ', '高野豆腐', '枝豆', 'おから'] },
-      { id: 'fiber', label: '食物繊維', star: true, guide: '腸内環境と血糖コントロールに。野菜・海藻・雑穀。', keywords: ['ごぼう', 'ゴボウ', 'きのこ', 'しいたけ', '舞茸', 'しめじ', '海藻', 'わかめ', 'ひじき', 'もずく', 'めかぶ', 'あおさ', 'もち麦', '玄米', '雑穀', 'なつめ', 'ライ麦', 'プンパニッケル', 'ブロッコリー', 'キャベツ', 'かぼちゃ', 'さつまいも', '豆', '納豆', 'アボカド', 'オクラ', '切り干し大根'] },
-      { id: 'vitaminC', label: 'ビタミンC（抗酸化）', star: true, guide: 'コラーゲン生成と酸化ケアに。野菜・果物。', keywords: ['ブロッコリー', 'ピーマン', 'パプリカ', 'キウイ', 'レモン', 'いちご', '苺', 'みかん', 'オレンジ', 'グレープフルーツ', 'じゃがいも', 'さつまいも', '菜の花', '小松菜', 'ゴーヤ', 'アセロラ'] },
+      { id: 'fiber', label: '食物繊維', star: true, guide: '腸内環境と血糖コントロールに。野菜・海藻・雑穀。', keywords: ['ごぼう', 'ゴボウ', 'きのこ', 'しいたけ', '舞茸', 'しめじ', 'えのき', 'エノキ', 'エリンギ', 'なめこ', '海藻', 'わかめ', 'ひじき', 'もずく', 'めかぶ', 'あおさ', 'もち麦', '玄米', '雑穀', 'なつめ', 'ライ麦', 'プンパニッケル', 'ブロッコリー', 'キャベツ', '白菜', 'はくさい', '大根', 'だいこん', 'にんじん', '人参', 'ねぎ', 'ネギ', '玉ねぎ', 'たまねぎ', '水菜', '春菊', 'もやし', 'レタス', 'きゅうり', 'トマト', 'かぼちゃ', 'さつまいも', '豆', '納豆', 'アボカド', 'オクラ', '切り干し大根'] },
+      { id: 'vitaminC', label: 'ビタミンC（抗酸化）', star: true, guide: 'コラーゲン生成と酸化ケアに。野菜・果物。', keywords: ['ブロッコリー', 'ピーマン', 'パプリカ', 'キウイ', 'レモン', 'いちご', '苺', 'みかん', 'オレンジ', 'グレープフルーツ', 'じゃがいも', 'さつまいも', '菜の花', '小松菜', 'ゴーヤ', 'アセロラ', '白菜', 'はくさい', 'キャベツ', '大根', 'だいこん', '水菜', '春菊', 'トマト'] },
       { id: 'magnesium', label: 'マグネシウム', star: false, guide: 'リラックスや筋肉の緊張緩和に。豆腐・ナッツ・海藻。', keywords: ['豆腐', 'ナッツ', 'アーモンド', 'くるみ', 'あおさ', 'わかめ', 'ひじき', 'もずく', '玄米', '雑穀', 'もち麦', 'バナナ', '納豆', 'あさり'] },
-      { id: 'bvitamins', label: 'ビタミンB群', star: false, guide: '糖質・脂質・たんぱく質の代謝を助けます。', keywords: ['豚', '玄米', '雑穀', 'もち麦', '卵', 'たまご', '納豆', 'バナナ', 'サラダチキン', '鶏', '鮭', '鯖', 'レバー', 'まぐろ', 'あさり'] },
+      { id: 'bvitamins', label: 'ビタミンB群', star: false, guide: '糖質・脂質・たんぱく質の代謝を助けます。', keywords: ['豚', '玄米', '雑穀', 'もち麦', '卵', 'たまご', '納豆', 'バナナ', 'サラダチキン', '鶏', '鮭', '鯖', 'レバー', 'まぐろ', 'あさり', 'えのき', 'エノキ', 'きのこ', 'しいたけ', '舞茸', 'しめじ'] },
       { id: 'omega3', label: 'オメガ3', star: false, guide: '巡りと炎症ケアに。青魚・えごま油・くるみ。', keywords: ['鮭', '鯖', 'サバ', '青魚', 'いわし', 'イワシ', 'あじ', 'アジ', 'ぶり', 'ブリ', 'えごま', '亜麻仁', 'くるみ', 'チアシード'] },
       { id: 'fermented', label: '発酵食品', star: false, guide: '腸のうるおい習慣に。納豆・味噌・ヨーグルト。', keywords: ['納豆', '味噌', 'みそ', 'ヨーグルト', 'キムチ', 'ぬか漬け', 'チーズ', '甘酒', '塩麹', '醤油麹', 'かつお節'] },
       { id: 'iron', label: '鉄分', star: false, guide: '酸素運搬とだるさ対策に。レバー・あさり・ほうれん草。', keywords: ['レバー', 'あさり', 'ほうれん草', '小松菜', 'なつめ', 'ひじき', '納豆', '豆腐', '牛肉', '赤身', '枝豆', '高野豆腐', 'プルーン'] }
@@ -658,7 +657,6 @@
       const protEl = document.getElementById('mealProteinInput');
       if (nameEl) {
         const current = (nameEl.value || '').trim();
-        // すでに同じメニュー名が書かれていなければ、既存の文章を消さずに追記する
         if (!current) {
           nameEl.value = name;
         } else if (!current.split(/[、,・\n]/).map((s) => s.trim()).includes(name)) {
@@ -672,7 +670,6 @@
         const nearest = opts.reduce((a, b) => (Math.abs(b - nextTotal) < Math.abs(a - nextTotal) ? b : a));
         protEl.value = String(nearest);
       }
-      // 既存の選択タグを維持しつつ、プリセットの栄養タグを合算する
       (Array.isArray(nutrientIds) ? nutrientIds : []).forEach((id) => selectedMealNutrients.add(id));
       renderMealNutrientCheckboxes();
       const hintEl = document.getElementById('autoDetectHint');
@@ -698,7 +695,6 @@
       const text = (document.getElementById('mealNameInput')?.value || '').toLowerCase();
       const normalized = text.replace(/\s+/g, '');
 
-      // 入力が空の場合は選択をリセット
       if (!normalized) {
         selectedMealNutrients = new Set();
         renderMealNutrientCheckboxes();
@@ -707,7 +703,6 @@
         return;
       }
 
-      // 入力テキストに一致する栄養タグを自動選択（書き直して消えたキーワードのタグは外す）
       const detected = new Set();
       NUTRIENTS.forEach((n) => {
         if (n.keywords.some((k) => normalized.includes(String(k).toLowerCase()))) {
@@ -798,17 +793,28 @@
     }
 
     function renderFoodLookup() {
-      const q = (document.getElementById('foodLookupInput')?.value || '').trim();
+      const raw = (document.getElementById('foodLookupInput')?.value || '').trim();
       const out = document.getElementById('foodLookupResult');
       if (!out) return;
-      if (!q) {
+      if (!raw) {
         out.textContent = '気になる食材を入力すると、含まれる栄養素の目安を表示します。';
         return;
       }
-      const hits = NUTRIENTS.filter((n) => n.keywords.some((k) => q.includes(k) || k.includes(q)));
-      out.textContent = hits.length
-        ? `目安：${hits.map((n) => (n.star ? '★' : '') + n.label).join(' / ')}`
-        : '登録キーワードに一致する栄養素が見つかりませんでした。';
+      const query = raw.toLowerCase().replace(/\s+/g, '');
+      const parts = query.split(/[、,・/／]+/).filter(Boolean);
+      const hits = NUTRIENTS.filter((n) =>
+        n.keywords.some((k) => {
+          const kw = String(k).toLowerCase();
+          return parts.some((p) => p.includes(kw) || kw.includes(p));
+        })
+      );
+      if (!hits.length) {
+        out.textContent = '登録キーワードに一致する栄養素が見つかりませんでした。';
+        return;
+      }
+      out.innerHTML = `<div class="flex flex-wrap gap-1.5 mt-1">${hits.map((n) =>
+        `<button type="button" onclick="showNutrientGuide('${n.id}')" class="px-2.5 py-1 rounded-full text-xs border bg-sage-50 text-sage-700 border-sage-200 hover:bg-sage-100">${n.star ? '★' : ''}${n.label}</button>`
+      ).join('')}</div>`;
     }
 
     function clearFoodLookup() {
